@@ -9,14 +9,14 @@ export async function getVersion() {
 }
 
 export const HELP = `
-  foldermind  (formerly claude-code-ultimate-optimal-framework)
+  ownerfold  (formerly foldermind)
 
   Give any AI a map of your business: an AI workspace with routing,
   memory, and a self-updating architecture, in one command.
 
   USAGE
-    npx foldermind [command] [options]
-    foldermind [command] [options]      (after: npm install -g foldermind)
+    npx ownerfold [command] [options]
+    ownerfold [command] [options]      (after: npm install -g ownerfold)
 
   COMMANDS
     init                 Create a workspace (default; runs the interactive setup)
@@ -34,17 +34,17 @@ export const HELP = `
 
   EXAMPLES
     # Interactive setup in the current directory
-    foldermind
+    ownerfold
 
     # Interactive setup into a specific folder
-    foldermind --output ./my-workspace
+    ownerfold --output ./my-workspace
 
     # Preview without writing
-    foldermind --dry-run --output ./my-workspace
+    ownerfold --dry-run --output ./my-workspace
 
     # Non-interactive (CI / scripting)
-    foldermind --example-config > workspace.json   # then edit it
-    foldermind --config workspace.json --output ./my-workspace
+    ownerfold --example-config > workspace.json   # then edit it
+    ownerfold --config workspace.json --output ./my-workspace
 
-  Docs: https://github.com/prosulum/foldermind
+  Docs: https://github.com/prosulum/ownerfold
 `;

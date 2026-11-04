@@ -1,30 +1,30 @@
-# foldermind
+# ownerfold
 
-**Your AI forgets your business. foldermind gives it a map it can't lose.**
+**Your AI forgets your business. ownerfold gives it a map it can't lose.**
 
 One command builds a plain-text workspace any AI that can read files can use: Claude, Codex, Gemini, Cursor, or whatever ships next month. Your business facts, routing and memory live in files you own.
 
 The AI tool is the part you rent. The folder is the part you keep.
 
-*Formerly `claude-code-ultimate-optimal-framework`. Same tool, now AI-agnostic.*
+*Formerly `foldermind` (and before that `claude-code-ultimate-optimal-framework`). Same tool, new name.*
 
-[![npm version](https://img.shields.io/npm/v/foldermind.svg)](https://www.npmjs.com/package/foldermind)
-[![downloads](https://img.shields.io/npm/dm/foldermind.svg)](https://www.npmjs.com/package/foldermind)
-[![node](https://img.shields.io/node/v/foldermind.svg)](https://nodejs.org)
-[![license](https://img.shields.io/npm/l/foldermind.svg)](./LICENSE)
+[![npm version](https://img.shields.io/npm/v/ownerfold.svg)](https://www.npmjs.com/package/ownerfold)
+[![downloads](https://img.shields.io/npm/dm/ownerfold.svg)](https://www.npmjs.com/package/ownerfold)
+[![node](https://img.shields.io/node/v/ownerfold.svg)](https://nodejs.org)
+[![license](https://img.shields.io/npm/l/ownerfold.svg)](./LICENSE)
 [![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-4c9)](#windows)
 
 ```bash
-npx foldermind
+npx ownerfold
 ```
 
 That's the whole install. No global package, no config file to hand-write. Works on macOS, Linux and Windows.
 
-Prefer to install it once? Then the command is just `foldermind`:
+Prefer to install it once? Then the command is just `ownerfold`:
 
 ```bash
-npm install -g foldermind
-foldermind --help
+npm install -g ownerfold
+ownerfold --help
 ```
 
 ---
@@ -34,20 +34,20 @@ foldermind --help
 Open an AI tool that can work with files on your computer (for example Claude Code, Codex, Gemini CLI, or Cursor) and paste this:
 
 ```
-Set up an AI workspace for my business using foldermind (https://www.npmjs.com/package/foldermind).
+Set up an AI workspace for my business using ownerfold (https://www.npmjs.com/package/ownerfold).
 
 1. Ask me which folder to use. Suggest a new, empty folder. Never use my home folder.
-2. Run: npx foldermind@2 --example-config
-   Ask me, one question at a time and in plain English, for what it needs: my business name, what we do, our departments, and our products or services. Save my answers as foldermind.json outside that folder.
-3. Preview first: npx foldermind@2 --config foldermind.json --dry-run --output <that folder>
+2. Run: npx ownerfold@3 --example-config
+   Ask me, one question at a time and in plain English, for what it needs: my business name, what we do, our departments, and our products or services. Save my answers as ownerfold.json outside that folder.
+3. Preview first: npx ownerfold@3 --config ownerfold.json --dry-run --output <that folder>
    Show me the list of files it will create. If it says any file would be overwritten, stop and ask me.
-4. Once I say yes, run: npx foldermind@2 --config foldermind.json --output <that folder>
+4. Once I say yes, run: npx ownerfold@3 --config ownerfold.json --output <that folder>
    Never add --yes or --force. If it refuses because files already exist, stop and ask me.
 5. Ask me where my team keeps its SOPs (for example Google Drive) and list them in company/sop-sources.md.
 6. Tell me in plain English what you created and what to do next.
 ```
 
-Your team's SOPs stay where your people already work (for example Google Docs). foldermind is the AI's workspace: it records where those SOPs live, and your AI reads them from there.
+Your team's SOPs stay where your people already work (for example Google Docs). ownerfold is the AI's workspace: it records where those SOPs live, and your AI reads them from there.
 
 ---
 
@@ -63,13 +63,13 @@ Then the tool updates, and the setup you finally got working stops working.
 
 Every one of those has the same cause: the AI has no map of your business.
 
-## What foldermind does
+## What ownerfold does
 
 - **One map, any AI.** `AGENTS.md` is the map, the shared file name many AI agents look for. `CLAUDE.md` and `GEMINI.md` are one-line pointers to it for tools that look for their own name, so every tool lands in the same place.
 - **The AI reads only what the job needs.** A router sends each task to one folder and lists what to skip, so the workspace can grow without every task reading all of it.
 - **It remembers by writing things down.** Say "our brand voice is warm but direct" and it files that where every future task will find it.
 - **It survives tool changes.** It's plain text. Switch AI tools and point the new one at the same folder.
-- **Your SOPs stay where your team works.** foldermind records where they live (for example Google Docs), and your AI reads them from there.
+- **Your SOPs stay where your team works.** ownerfold records where they live (for example Google Docs), and your AI reads them from there.
 
 It builds all of this from a few questions about your business.
 
@@ -80,15 +80,15 @@ It builds all of this from a few questions about your business.
 Run it with `npx` (nothing to install first):
 
 ```bash
-npx foldermind                      # interactive setup, current folder
-npx foldermind --output ./my-team   # ...or into a specific folder
+npx ownerfold                      # interactive setup, current folder
+npx ownerfold --output ./my-team   # ...or into a specific folder
 ```
 
 Or with the global install:
 
 ```bash
-foldermind                      # interactive setup in the current folder
-foldermind --output ./my-team   # ...or into a specific folder
+ownerfold                      # interactive setup in the current folder
+ownerfold --output ./my-team   # ...or into a specific folder
 ```
 
 The setup asks for:
@@ -159,7 +159,7 @@ Say `"New project: [describe it]"` and your AI infers the type (business initiat
 ## CLI reference
 
 ```text
-foldermind [command] [options]
+ownerfold [command] [options]
 ```
 
 | Option | Short | What it does |
@@ -176,7 +176,7 @@ foldermind [command] [options]
 Preview before you write:
 
 ```bash
-foldermind --dry-run --output ./my-team
+ownerfold --dry-run --output ./my-team
 ```
 
 If the target folder already contains any file the tool would write (for example `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or anything under `company/`), the tool asks before overwriting (interactive) or stops and tells you to pass `--force` (with `--config` or without a terminal). Your edited files are safe by default. `--force` and `--yes` both skip this check, so preview with `--dry-run` first.
@@ -188,9 +188,9 @@ If the target folder already contains any file the tool would write (for example
 Generate a config, edit it, then build with no prompts. This is the path for scripts, CI jobs, and any terminal without interactive input.
 
 ```bash
-foldermind --example-config > workspace.json
+ownerfold --example-config > workspace.json
 # edit workspace.json
-foldermind --config workspace.json --output ./my-team
+ownerfold --config workspace.json --output ./my-team
 ```
 
 `workspace.json` looks like this:
@@ -225,18 +225,18 @@ With `--config`, the CLI never prompts, even in a terminal. If the target folder
 
 ## Windows
 
-The tool runs on Windows the same as on macOS and Linux, via `npx foldermind`, or as `foldermind` after `npm install -g`.
+The tool runs on Windows the same as on macOS and Linux, via `npx ownerfold`, or as `ownerfold` after `npm install -g`.
 
 **PowerShell or Command Prompt:**
 
 ```powershell
-foldermind --output .\my-team
+ownerfold --output .\my-team
 ```
 
 **Windows paths** work as arguments:
 
 ```powershell
-foldermind --output C:\Users\you\ai-workspaces\acme
+ownerfold --output C:\Users\you\ai-workspaces\acme
 ```
 
 A few Windows notes:
@@ -255,11 +255,11 @@ A few Windows notes:
 
 ## What it reads, writes and connects to
 
-For anyone checking foldermind before it runs on a work computer (an IT provider, for example). This describes version 2.0.0; the code is in [`src/`](./src).
+For anyone checking ownerfold before it runs on a work computer (an IT provider, for example). This describes version 3.0.0; the code is in [`src/`](./src).
 
 - **Writes:** plain-text Markdown files and empty folders, only inside the `--output` folder (the current folder if you don't pass one). Folder names that come from your answers (departments, products, a server name) are reduced to lowercase letters, numbers and hyphens, so an answer can't point a path outside that folder. `--dry-run` writes nothing, and `--example-config` only prints to the screen.
 - **Reads:** the `--config` file you name, whether its own files already exist in the output folder (so it can stop before overwriting), and its own `package.json` for `--version`. Nothing else on the computer.
-- **Connects to:** nothing. foldermind's code makes no network calls, collects no usage data and starts no other programs. The one download is `npx` fetching foldermind and its three dependencies ([`@inquirer/prompts`](https://www.npmjs.com/package/@inquirer/prompts), [`chalk`](https://www.npmjs.com/package/chalk), [`fs-extra`](https://www.npmjs.com/package/fs-extra)) from the npm registry. Pin a version (`npx foldermind@2.0.0`) to run exactly the code you reviewed.
+- **Connects to:** nothing. ownerfold's code makes no network calls, collects no usage data and starts no other programs. The one download is `npx` fetching ownerfold and its three dependencies ([`@inquirer/prompts`](https://www.npmjs.com/package/@inquirer/prompts), [`chalk`](https://www.npmjs.com/package/chalk), [`fs-extra`](https://www.npmjs.com/package/fs-extra)) from the npm registry. Pin a version (`npx ownerfold@3.0.0`) to run exactly the code you reviewed.
 
 ---
 
@@ -267,7 +267,7 @@ For anyone checking foldermind before it runs on a work computer (an IT provider
 
 | Symptom | Fix |
 |---------|-----|
-| `foldermind: command not found` | Use `npx foldermind`, or install it globally first: `npm install -g foldermind`. |
+| `ownerfold: command not found` | Use `npx ownerfold`, or install it globally first: `npm install -g ownerfold`. |
 | It refuses to run and mentions `--force` | A workspace already exists in that folder. Pass `--force` to overwrite, or pick a new `--output` folder. |
 | It exits saying interactive setup needs a terminal | You are in a non-interactive shell. Use `--config` (see [Non-interactive use](#non-interactive--ci-use)). |
 | Symbols look odd in an old console | Switch to Windows Terminal, or ignore it: the fallback characters are still readable. |

@@ -93,8 +93,8 @@ export async function main(args) {
       throw new Error(
         'Interactive setup needs a terminal (TTY).\n' +
         '  For non-interactive use, pass a config file:\n' +
-        '    foldermind --example-config > workspace.json   # then edit it\n' +
-        '    foldermind --config workspace.json --output ./my-workspace'
+        '    ownerfold --example-config > workspace.json   # then edit it\n' +
+        '    ownerfold --config workspace.json --output ./my-workspace'
       );
     }
     const raw = await gatherConfig({ outputDir: values.output });

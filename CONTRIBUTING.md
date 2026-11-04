@@ -1,17 +1,17 @@
 # Contributing
 
-Thanks for your interest in improving `foldermind`.
+Thanks for your interest in improving `ownerfold`.
 
 ## Local development
 
 ```bash
-git clone https://github.com/prosulum/foldermind.git
-cd foldermind
+git clone https://github.com/prosulum/ownerfold.git
+cd ownerfold
 npm install
 
 # Run the CLI from source
-node bin/foldermind.js --help
-node bin/foldermind.js --dry-run --output ./scratch
+node bin/ownerfold.js --help
+node bin/ownerfold.js --dry-run --output ./scratch
 
 # Run the test suite
 npm test

@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] — 2026-11-04
+
+Renamed from `foldermind` to **`ownerfold`**, because other products already use the name foldermind.
+
+### Changed
+- **Package and command are now `ownerfold`.** `npx ownerfold` works. The `foldermind` package is deprecated with a pointer here, and the GitHub repo moved to `prosulum/ownerfold` (the old address redirects).
+- **The answers file in the docs is now `ownerfold.json`.** Any file name still works; pass it with `--config`.
+- Nothing else changed: the workspace it builds is the same as 2.0.0.
+
+### Removed
+- The `foldermind` command. Use `ownerfold`.
+
 ## [2.0.0] — 2026-10-25
 
 Renamed from `claude-code-ultimate-optimal-framework` to **`foldermind`**, and made AI-agnostic.

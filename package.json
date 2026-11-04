@@ -1,10 +1,10 @@
 {
-  "name": "foldermind",
-  "version": "2.0.0",
-  "description": "Your AI forgets your business. foldermind gives it a map: one command builds a plain-text workspace any AI can read (Claude, Codex, Gemini, Cursor).",
+  "name": "ownerfold",
+  "version": "3.0.0",
+  "description": "Your AI forgets your business. ownerfold gives it a map: one command builds a plain-text workspace any AI can read (Claude, Codex, Gemini, Cursor).",
   "type": "module",
   "bin": {
-    "foldermind": "bin/foldermind.js"
+    "ownerfold": "bin/ownerfold.js"
   },
   "files": [
     "bin",
@@ -14,8 +14,8 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "start": "node bin/foldermind.js",
-    "dev": "node bin/foldermind.js",
+    "start": "node bin/ownerfold.js",
+    "dev": "node bin/ownerfold.js",
     "test": "node --test"
   },
   "dependencies": {
@@ -52,11 +52,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/prosulum/foldermind.git"
+    "url": "git+https://github.com/prosulum/ownerfold.git"
   },
-  "homepage": "https://github.com/prosulum/foldermind#readme",
+  "homepage": "https://github.com/prosulum/ownerfold#readme",
   "bugs": {
-    "url": "https://github.com/prosulum/foldermind/issues"
+    "url": "https://github.com/prosulum/ownerfold/issues"
   },
   "author": "ProSulum",
   "license": "MIT"
