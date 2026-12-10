@@ -246,7 +246,7 @@ On the older Windows console (`cmd.exe`), check marks and arrows are swapped for
 
 ### What it writes
 
-ownerfold writes plain Markdown files, one small JSON record (`_system/ownerfold.json`) and empty folders, all inside the workspace folder you choose. Folder names that come from your answers become lowercase with hyphens, in whatever alphabet you typed. It has no dependencies. Pin a version (`npx ownerfold@4.0.0`) to get the same build every time. The code is in [`src/`](https://github.com/prosulum/ownerfold/tree/main/src) and the file templates are in [`templates/`](https://github.com/prosulum/ownerfold/tree/main/templates).
+ownerfold writes plain Markdown files, one small JSON record (`_system/ownerfold.json`) and empty folders, all inside the workspace folder you choose. Folder names that come from your answers become lowercase with hyphens, in whatever alphabet you typed. It has no dependencies. Pin a version (`npx ownerfold@4.0.1`) to get the same build every time. The code is in [`src/`](https://github.com/prosulum/ownerfold/tree/main/src) and the file templates are in [`templates/`](https://github.com/prosulum/ownerfold/tree/main/templates).
 
 ### Troubleshooting
 

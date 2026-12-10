@@ -1072,3 +1072,31 @@ test('repeat init with the same team config points a finished team to its work s
     assert.deepEqual(tree(ws), before);
   }
 });
+
+test('a workspace above the current folder is used only when the same account owns it', async () => {
+  const dir = fs.realpathSync(tmp());
+  const root = path.join(dir, 'workspace');
+  const config = configFile(dir, { outputDir: root, team: 'none' });
+  assert.equal((await run(['--config', config])).code, 0);
+  const cwd = path.join(root, 'company');
+  const before = tree(root);
+  const otherAccount = {
+    cwd,
+    env: { ...process.env, NO_COLOR: '1', NODE_OPTIONS: '--import=data:text/javascript,process.getuid=()=>424242' },
+  };
+
+  const mine = await run(['doctor'], { cwd });
+  assert.ok(mine.stdout.startsWith(`  Checking the workspace at "${root}".\n`));
+
+  const doctor = await run(['doctor'], otherAccount);
+  assert.doesNotMatch(doctor.stdout + doctor.stderr, /Checking the workspace at/);
+  assert.notEqual(doctor.code, 0);
+
+  const addTeam = await run(['add-team', '--team', 'weekly', '--yes'], otherAccount);
+  assert.doesNotMatch(addTeam.stdout + addTeam.stderr, /Using the workspace at/);
+  assert.notEqual(addTeam.code, 0);
+  assert.deepEqual(tree(root), before);
+
+  const named = await run(['doctor', '--output', root], { ...otherAccount, cwd: dir });
+  assert.equal(named.code, 0, named.stdout + named.stderr);
+});

@@ -114,6 +114,8 @@ async function commandWorkspace(values, command) {
     const found = await workspaceExists(dir).catch(() => null);
     if (found === null) return start;
     if (found) {
+      // A workspace above the start is used only when it belongs to the person running the command.
+      if (typeof process.getuid === 'function' && (await fs.stat(dir)).uid !== process.getuid()) return start;
       const verb = command === 'doctor' ? 'Checking' : 'Using';
       const stream = values.json ? process.stderr : process.stdout;
       stream.write(`  ${verb} the workspace at ${quotePath(dir)}.\n`);

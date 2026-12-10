@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1] - 2026-12-10
+
+### Changed
+- **`doctor` and `add-team` use a workspace above the current folder only when that folder is yours.** On a shared computer, a workspace that belongs to another account is left alone. Point at it with `--output` when you mean to use it.
+
 ## [4.0.0] - 2026-12-10
 
 The folders stay the foundation. Version 4 adds an optional AI team on top of them, a checkup, and a setup your AI can walk you through in about five minutes.
