@@ -20,6 +20,7 @@ Reads `../goals.md`, `../todos.md`, `../for-owner.md`, `../log.md` and this week
 3. Decisions for you: each row in `../for-owner.md` with no answer yet, with its options and the recommendation.
 4. The measures that moved most this week, up or down, with the reason.
 5. This week's work, by role, with the measure each piece moves.
+6. Other pages: one closing line that names the other reports on this page, so the owner knows what they can ask for.
 
 ## Goals board
 

@@ -13,16 +13,15 @@ When two jobs land on the same morning they run in the order of this table. Once
 
 ## How to set it up
 
-Tell your AI: **"Set up the team schedule."**
-
-Instructions for the AI:
+The kickoff leads straight into these steps. If the owner stopped before them, `../../_system/setup.md` offers them again. The owner can also ask for the schedule in their own words at any time.
 
 1. Show the owner the table above and ask one question: "Are these times right for you?" Use their local time and change what they want changed.
 2. Write the agreed times into the rhythm table in `../CONTEXT.md`. That table is the record of the schedule. Under it, add one line that says which computer the timer runs on, or that jobs run when asked.
-3. If the tool you are running in has its own scheduler, look at what is already scheduled for this workspace. Update a job that is already there, create the ones that are missing, and remove a job whose prompt names a file that is no longer there. Each job works in this workspace folder with the prompt exactly as written. Set the jobs up on one computer only, the one that is on the most, so the work is done once. If the tool has no scheduler, tell the owner in one sentence that the team works whenever they name a job ("run the work session", "run the weekly meeting") or paste its prompt.
+3. If the tool you are running in has its own scheduler, look at what is already scheduled for this workspace. Update a job that is already there, create the ones that are missing, and remove a job whose prompt names a file that is no longer there, and remove a separate job for `_system/checkup.md`, because the team checkup includes it. Each job works in this workspace folder with the prompt exactly as written. Set the jobs up on one computer only, the one that is on the most, so the work is done once. If the tool has no scheduler, tell the owner in one sentence that the team works whenever they name a job ("run the work session", "run the weekly meeting") or paste its prompt.
 4. Run the work session once now, with the owner watching, so they see what a session produces.
 5. Add a line at the top of `../log.md`: the jobs, their times, and the computer the timer runs on, or that they run when asked.
+6. In `../../_system/setup.md`, write `done` next to Team schedule.
 
-To change a time later, the owner says "change the team schedule". Update the timer and the table in `../CONTEXT.md` together.
+When the owner asks to change a time later, update the timer and the table in `../CONTEXT.md` together.
 
 Most tools run a scheduled job only while the computer is on and the app is open. Find out how yours works, and choose times when it will be running.

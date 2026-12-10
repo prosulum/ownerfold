@@ -230,6 +230,8 @@ test('every generated relative path resolves in every team and hosting layout', 
         const base = rooted ? root : path.dirname(path.join(root, file));
         const target = path.resolve(base, token);
         if (target.startsWith(root + path.sep) && fs.existsSync(target)) continue;
+        // The setup page lists the team's steps in every workspace. They apply once a team folder exists.
+        if (file === '_system/setup.md' && token.startsWith('../team/') && !fs.existsSync(path.join(root, 'team'))) continue;
         const key = `${file} -> ${token}`;
         if (!missing.has(key)) missing.set(key, new Set());
         missing.get(key).add(style);
@@ -237,6 +239,32 @@ test('every generated relative path resolves in every team and hosting layout', 
     }
   });
   assert.equal(missing.size, 0, [...missing].map(([key, styles]) => `${key} (${[...styles].join(', ')})`).join('\n'));
+});
+
+test('setup is guided: every workspace has the setup page, and no page asks the owner to remember a phrase', async () => {
+  await generated((root, file, text, style) => {
+    if (file === '_system/setup.md') {
+      const steps = ['Team kickoff', 'Team schedule', 'The business in your words', 'An AI team'];
+      assert.equal(text.match(/^\| .+ \| (?:open|done|never) \|$/gm).length, steps.length, style);
+      for (const step of steps) {
+        assert.ok(text.includes(`| ${step} |`), `${style}: ${step} row`);
+        assert.ok(text.includes(`### ${step}\n`), `${style}: ${step} section`);
+      }
+      for (const rule of ['**Last offer:** none yet', 'fewer than seven days ago', "don't remind me", 'Give the owner no phrase to remember', 'In a scheduled job']) {
+        assert.ok(text.includes(rule), `${style}: ${rule}`);
+      }
+    }
+    if (file === 'AGENTS.md') assert.match(text, /^\*\*Setup:\*\* when the owner is in the conversation, open `_system\/setup\.md`/m, style);
+    assert.doesNotMatch(text, /say: \*\*"|Tell your AI: \*\*"|Say 'set up the team schedule'/, `${style}: ${file}`);
+    if (file === 'team/schedule/kickoff.md') {
+      assert.ok(text.includes('write `done` next to Team kickoff'), style);
+      assert.ok(text.includes('that starts "Kickoff done"'), style);
+      assert.ok(text.includes('**What do you sell, and to whom?**'), style);
+      assert.ok(text.includes('follow "How to set it up" in `README.md`'), style);
+    }
+    if (file === 'team/schedule/README.md') assert.ok(text.includes('write `done` next to Team schedule'), style);
+    if (file === 'team/START-HERE.md') assert.ok(text.includes('Open this folder in your AI tool and say hello.'), style);
+  });
 });
 
 test('the word guard matches whole normalized phrases and reports their first line', () => {

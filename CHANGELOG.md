@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-10
+
+### Added
+- **Guided setup, with nothing to remember.** Every workspace now has `_system/setup.md`, a short list of the setup steps that need the owner: the team kickoff, the team schedule, a few minutes on the business in the owner's words, and the offer of an AI team for a folders-only workspace. The map tells any AI tool to offer the next step at the end of its first reply. The owner hears one offer a week at most. "Don't remind me" ends it for good, and `doctor` respects that too.
+- **The kickoff asks what you sell and who buys it** before the team starts work, and offers the schedule as soon as the plan is written.
+- **The weekly brief ends with the other pages the owner can ask for.**
+
+### Changed
+- After `init` and `add-team`, the one next step is "open this folder in your AI tool and say hello".
+- `company/voice-brand.md` starts with 12 blanks in place of 27, so the first conversation about the business is short.
+- `init --force` keeps the owner's answers on the setup page.
+- A workspace made by an older version: `doctor --fix` adds the setup page, and the checkup says which paragraph to add to the map.
+
 ## [4.0.2] - 2026-12-10
 
 ### Changed

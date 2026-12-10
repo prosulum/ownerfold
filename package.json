@@ -1,6 +1,6 @@
 {
   "name": "ownerfold",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "description": "Give any AI a map of your business: an organized workspace in plain folders, with an optional AI team on top. Works with any AI tool that reads files.",
   "type": "module",
   "bin": {

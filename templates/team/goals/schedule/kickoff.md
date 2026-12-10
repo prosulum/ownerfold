@@ -3,7 +3,7 @@
 **When:** once, right after the team is installed
 **Who:** the Chief of Staff, with {{owner}} in the conversation
 
-The kickoff turns the empty goals page into two or three goals with numbers. Ask one question at a time, in plain words. If the owner says "skip" or "you pick", propose a sensible answer, say it back in one line and move on. Write only what the owner said or approved.
+The kickoff turns the empty goals page into two or three goals with numbers. Ask one question at a time, in plain words. If the owner says "skip" or "you pick", propose a sensible answer, say it back in one line and move on. Write only what the owner said or approved. If the owner has to stop partway, keep what is written. Pick up at the first unanswered step when they come back to it.
 
 ## Read first
 
@@ -19,12 +19,13 @@ Ask once, before step 1: "Do you already run the business on a management system
 
 ## Steps
 
-1. **What matters this quarter.** Ask: "By {{quarterEnd}}, what are the two or three things you most want to be true?" Turn each answer into a goal in one short sentence. Read the goals back and confirm them.
-2. **The numbers behind each goal.** For each goal, propose two to four measures: a number, where it stands today, and where it needs to be. Ask: "Would these show the goal was reached, and are the targets right?" Use "Numbers to consider" in each lead's role file for ideas. For every measure, ask where the number comes from and write that under "Where each measure comes from" in `../goals.md`. Write `no data` for a start value the owner does not have, and add a to-do to get it.
-3. **Owners.** Propose which role owns each measure and confirm. Set each measure's first outlook to `on pace`.
-4. **The roles.** For each lead whose role file still says `[TBD at kickoff`, ask once: "In a sentence, what does this area do in your business?" Write the answer as the job, propose three things the role does and two numbers from it, and fill the role file, that lead's row under "Who does what" in `../CONTEXT.md`, and the Goal line of that area's own CONTEXT.md. Then show every lead's job and what it does in one message and ask: "Is this who does what? Change anything." Update the role files.
-5. **First to-dos.** Give each role one or two to-dos, due before the first weekly check-in. Each one moves a measure or keeps that role's regular work going. Add them to `../todos.md`.
-6. **Close.** Add a log line at the top of `../log.md`. Then tell the owner the next step in one sentence: "Say 'set up the team schedule' and I will set up the weekly check-in."
+1. **What do you sell, and to whom?** The team cannot draft anything without this. If `../../company/products.md` has no product described yet, ask: "What do you sell, and what does it cost?" Write the answer there. If "Who we serve" in `../../company/voice-brand.md` is still blank, ask: "Who is your best kind of customer, and why do they pick you?" Write the answer there. Skip whatever is already filled in.
+2. **What matters this quarter.** Ask: "By {{quarterEnd}}, what are the two or three things you most want to be true?" Turn each answer into a goal in one short sentence. Read the goals back and confirm them.
+3. **The numbers behind each goal.** For each goal, propose two to four measures: a number, where it stands today, and where it needs to be. Ask: "Would these show the goal was reached, and are the targets right?" Use "Numbers to consider" in each lead's role file for ideas. For every measure, ask where the number comes from and write that under "Where each measure comes from" in `../goals.md`. Write `no data` for a start value the owner does not have, and add a to-do to get it.
+4. **Owners.** Propose which role owns each measure and confirm. Set each measure's first outlook to `on pace`.
+5. **The roles.** For each lead whose role file still says `[TBD at kickoff`, ask once: "In a sentence, what does this area do in your business?" Write the answer as the job, propose three things the role does and two numbers from it, and fill the role file, that lead's row under "Who does what" in `../CONTEXT.md`, and the Goal line of that area's own CONTEXT.md. Then show every lead's job and what it does in one message and ask: "Is this who does what? Change anything." Update the role files.
+6. **First to-dos.** Give each role one or two to-dos, due before the first weekly check-in. Each one moves a measure or keeps that role's regular work going. Add them to `../todos.md`.
+7. **Close.** Add a line at the top of `../log.md` that starts "Kickoff done". In `../../_system/setup.md`, write `done` next to Team kickoff. Then ask: "That is the plan. One short step is left, about two minutes: the schedule. Want to do it now?" On a yes, follow "How to set it up" in `README.md`. On anything else, stop here. The setup page offers the schedule again in a week.
 
 ## Done looks like
 

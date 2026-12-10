@@ -1,6 +1,6 @@
 # Ownerfold setup guide
 
-You are an AI assistant helping a business owner set up an Ownerfold workspace. Follow this guide from top to bottom. The setup takes about five minutes of the owner's time once Node.js is installed. If they choose a team, its kickoff is a separate conversation of 15 to 30 minutes, whenever they are ready.
+You are an AI assistant helping a business owner set up an Ownerfold workspace. Follow this guide from top to bottom. The setup takes about five minutes of the owner's time once Node.js is installed. If they choose a team, its kickoff takes another 15 to 30 minutes, right away or whenever they are ready.
 
 Ownerfold builds a folder of plain text files that works as a map of the business. Any AI tool that reads files can use it. On top of the folders, the owner can add an AI team that does the recurring work and brings them decisions. The folders are the foundation. The team is optional.
 
@@ -14,9 +14,9 @@ Ownerfold builds a folder of plain text files that works as a map of the busines
 
 ## Before you start
 
-Run `node --version`. Ownerfold needs Node.js 20 or newer. If it is missing, tell the owner: "I need Node.js to build this. Install the LTS version from nodejs.org and tell me when it is done."
+You are reading this guide, so Node.js is on this computer. If a later command reports that Node.js is too old (Ownerfold needs version 20 or newer), tell the owner: "I need a newer Node.js to build this. Install the LTS version from nodejs.org and tell me when it is done." If a command fails for any other reason, tell the owner what it said in plain words and try once more before asking them for help.
 
-Then say something like: "I'll ask you five quick questions, show you what I'm going to build, and build it once you say yes."
+Then say something like: "I'll ask you a few quick questions, show you what I'm going to build, and build it once you say yes."
 
 ## The five questions
 
@@ -79,19 +79,21 @@ In every style the owner is the one role that has to be a person. Every other ro
 
 ## Hand over
 
-Give the owner one next step, and only one.
+The owner should never have to remember a phrase or read a manual to get going. The workspace keeps its own list of setup steps in `_system/setup.md` and offers them one at a time.
 
-- **Folders only:** "Your workspace is ready at [path]. Open that folder in your AI tool and tell it about your business in your own words. It files what you say in the right place."
-- **With a team:** "Your workspace and your team are ready at [path]. Open that folder in your AI tool and say: Run the team kickoff."
+- **If you can work in the new folder yourself, keep going.** Open `_system/setup.md` there and offer its first step now, as that page says. With a team that is the kickoff. With folders only it is five minutes on the business in the owner's own words.
+- **If you cannot,** give the owner one next step: "Your workspace is ready at [path]. Open that folder in your AI tool and say hello. It walks you through the rest, one short step at a time." Then tell them exactly how to open a folder in the tool you are running in, in one sentence, because they will do it every time they come back.
 
-If you can work in the new folder yourself, offer to do that step with them right now. Most AI tools read `AGENTS.md` by themselves when the folder is opened. `CLAUDE.md` and `GEMINI.md` are there for the tools that look for those names, and both point to it.
+Most AI tools read `AGENTS.md` by themselves when the folder is opened. `CLAUDE.md` and `GEMINI.md` are there for the tools that look for those names, and both point to it.
 
 ## For later
 
 Keep these for when the owner asks what else there is, or when the moment comes up.
 
-- **A monthly checkup.** When the owner says "run a checkup", the map in `AGENTS.md` names the checkup page to follow.
-- **Adding the team to a folders-only workspace.** When the owner says "add the team", help them pick a style with the table above, then run `{{npx}} add-team --team weekly --output [path]` with the style they chose.
+- **Setup steps the owner put off.** `_system/setup.md` remembers them. The AI offers the next one at most once a week, and stops for good when the owner says "don't remind me".
+
+- **A monthly checkup.** When the owner asks for a checkup, the map in `AGENTS.md` names the checkup page to follow.
+- **Adding the team to a folders-only workspace.** The setup page offers this once the folders are in use. When the owner asks for it, help them pick a style with the table above, then run `{{npx}} add-team --team weekly --output [path]` with the style they chose.
 - **Changing the team's style.** Rename the `team` folder to `team-old` (if that name is taken, add the next free number) and run the `add-team` command above with the new style. It builds the new team and updates the team section of the map. Then run the new kickoff, and bring the owner's plan, numbers and open to-dos across from the old folder as you go.
 
 ## The styles side by side

@@ -52,7 +52,7 @@ Open an AI tool that can work with files on your computer (Claude Code, Codex, G
 Run "npx ownerfold@4 guide" and follow the guide it prints to set up a workspace for my business.
 ```
 
-Your AI asks five plain questions, recommends folders only or one of three team styles based on what you tell it, shows you what it is about to build, and builds it when you say yes. Then it files what you told it. The first real task starts from your business name, what you do, your areas and what you sell, and your AI fills in the rest as you tell it more. If you pick a team, its kickoff is a second conversation of 15 to 30 minutes whenever you are ready.
+Your AI asks a few plain questions, recommends folders only or one of three team styles based on what you tell it, shows you what it is about to build, and builds it when you say yes. Then it files what you told it. The first real task starts from your business name, what you do, your areas and what you sell, and your AI fills in the rest as you tell it more. After that the workspace guides you itself: each time you open it, your AI offers the one setup step that comes next, such as a team's kickoff (15 to 30 minutes), until you have done them or told it to stop asking.
 
 The five minutes assume [Node.js](https://nodejs.org) 20 or newer is already on your computer. If that first command fails, Node.js is missing: install the LTS version from nodejs.org and paste the line again.
 
@@ -141,11 +141,13 @@ Pick the style that fits how you like to run things. Your AI recommends one duri
 
 Each style comes with a kickoff, a schedule and its own reports.
 
-Say "Run the team kickoff" and your AI asks about your goals and your numbers, then fills in the plan. You can answer "you pick" to anything.
+There is no phrase to remember and no manual to read. Open the folder in your AI tool and say hello, and it offers the next setup step by itself.
 
-Say "Set up the team schedule" and your AI confirms the times with you. If the tool you use has a scheduler built in, it puts the jobs on it, and they run while your computer is on and the app is open. If it has none, a job runs whenever you name it: "run the work session".
+First comes the kickoff: your AI asks about your goals and your numbers, then fills in the plan. You can answer "you pick" to anything. The kickoff runs straight on into the schedule, where your AI confirms the times with you. If the tool you use has a scheduler built in, it puts the jobs on it, and they run while your computer is on and the app is open. If it has none, a job runs whenever you ask for it.
 
-The weekly brief is written for you every week. Each style also has a short list of one-page reports, such as the numbers, the priorities, the goals, the money or the role chart, and you can ask for any of them. Each is built as one file that opens in any browser. If your tool can show a live page, your AI offers that too.
+Not ready for a step? Say "later" and you get a short reminder, at most once a week. Say "don't remind me" and it never comes up again.
+
+With a timer running, the weekly brief is written for you every week. Without one, it is written when you ask. Each style also has a short list of one-page reports, such as the numbers, the priorities, the goals, the money or the role chart, and you can ask for any of them. Each is built as one file that opens in any browser. If your tool can show a live page, your AI offers that too.
 
 Start with the folders if you are unsure. Add the team whenever you like, and the folders underneath stay as they are:
 
@@ -246,7 +248,7 @@ On the older Windows console (`cmd.exe`), check marks and arrows are swapped for
 
 ### What it writes
 
-ownerfold writes plain Markdown files, one small JSON record (`_system/ownerfold.json`) and empty folders, all inside the workspace folder you choose. Folder names that come from your answers become lowercase with hyphens, in whatever alphabet you typed. It has no dependencies. Pin a version (`npx ownerfold@4.0.2`) to get the same build every time. The code is in [`src/`](https://github.com/prosulum/ownerfold/tree/main/src) and the file templates are in [`templates/`](https://github.com/prosulum/ownerfold/tree/main/templates).
+ownerfold writes plain Markdown files, one small JSON record (`_system/ownerfold.json`) and empty folders, all inside the workspace folder you choose. Folder names that come from your answers become lowercase with hyphens, in whatever alphabet you typed. It has no dependencies. Pin a version (`npx ownerfold@4.1.0`) to get the same build every time. The code is in [`src/`](https://github.com/prosulum/ownerfold/tree/main/src) and the file templates are in [`templates/`](https://github.com/prosulum/ownerfold/tree/main/templates).
 
 ### Troubleshooting
 

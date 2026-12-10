@@ -1,7 +1,7 @@
 // What the person sees: the plan before anything is written, and one next step after.
 
 import { RUN } from './help.js';
-import { gitInsideSyncMessage, mapHasKeepingSection, ownerKeepsGit, teamKickoffPending } from './doctor.js';
+import { gitInsideSyncMessage, mapHasKeepingSection, ownerKeepsGit } from './doctor.js';
 import { c, quotePath } from './ui.js';
 import { S } from './symbols.js';
 import { TEAM_STYLES, roleList } from './team.js';
@@ -41,7 +41,7 @@ export function describePlan(config, root, teamStyle = config.team.style, keepin
   }
   lines.push(`  ${S.bullet} A place for projects, three project templates, and a monthly checkup`);
   if (teamStyle === 'none') {
-    lines.push(`  ${S.bullet} No AI team (add one later with: ${RUN} add-team)`);
+    lines.push(`  ${S.bullet} No AI team for now. Your AI offers one once the folders are in use.`);
   } else if (config.team.style === 'none') {
     lines.push(`  ${S.bullet} This folder already has a ${TEAM_STYLES[teamStyle].name} team. It was left as it is.`);
   } else {
@@ -53,17 +53,11 @@ export function describePlan(config, root, teamStyle = config.team.style, keepin
   return lines.join('\n');
 }
 
-function nextStep(teamStyle, planningText) {
-  if (teamStyle === 'none') {
-    return [
-      'Open this folder in your AI tool and tell it about your business in your own words.',
-      'It files what you say in the right place.',
-    ];
-  }
-  if (planningText !== undefined && !teamKickoffPending(planningText, teamStyle)) {
-    return ['Open this folder in your AI tool and say: "Run the work session."'];
-  }
-  return ['Open this folder in your AI tool and say:', c.bold('"Run the team kickoff."')];
+function nextStep() {
+  return [
+    `Open this folder in your AI tool and ${c.bold('say hello')}.`,
+    'It walks you through the rest, one short step at a time.',
+  ];
 }
 
 function printSection(result, dryRun) {
@@ -93,7 +87,7 @@ export function printResult(result, config) {
   printSection(result, false);
   if (!result.agentsNotText && !result.agentsDamaged) {
     console.log(c.bold('\n  Next step\n'));
-    for (const line of nextStep(style ?? config.team.style, result.planningText)) console.log(`  ${line}`);
+    for (const line of nextStep()) console.log(`  ${line}`);
   }
   console.log('');
 }
@@ -175,8 +169,8 @@ export function printTeamAdded(result, dryRun) {
   }
   if (!mapIncomplete) {
     console.log(c.bold('\n  Next step\n'));
-    console.log('  Open this folder in your AI tool and say:');
-    console.log(`  ${c.bold('"Run the team kickoff."')}\n`);
+    for (const line of nextStep()) console.log(`  ${line}`);
+    console.log('');
   }
 }
 
@@ -211,7 +205,7 @@ export function printDoctor(report, dryRun = false) {
   } else if (dryRun && fixed.length) {
     console.log(c.gray('  Run again with --fix and without --dry-run to put these back.'));
   } else if (remaining.some((f) => f.fixable)) {
-    console.log(c.gray('  Run again with --fix to put back missing files and folders.'));
+    console.log(c.gray(`  To put back missing files and folders, run: ${RUN} doctor --fix`));
   }
   if (!dryRun && fixed.some((line) => !line.endsWith('/'))) {
     console.log(c.gray('  Files that were put back are fresh copies from the template. Text you had written in them is not recovered.'));

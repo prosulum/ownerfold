@@ -384,15 +384,15 @@ test('--config builds a folders-only workspace and asks nothing', async () => {
   assert.ok(!exists(dir, 'ws/team'));
   assert.match(r.stdout, /Your workspace is ready/);
   assert.match(r.stdout, /Next step/);
-  assert.match(r.stdout, /tell it about your business/);
+  assert.match(r.stdout, /say hello/);
 });
 
-test('--team adds the team and changes the next step', async () => {
+test('--team adds the team and keeps the one next step', async () => {
   const dir = tmp();
   const r = await run(['--config', configFile(dir), '--team', 'goals']);
   assert.equal(r.code, 0, r.stderr);
   assert.ok(exists(dir, 'ws/team/goals.md'));
-  assert.match(r.stdout, /Run the team kickoff/);
+  assert.match(r.stdout, /say hello/);
   const bad = await run(['--config', configFile(dir), '--team', 'matrix']);
   assert.equal(bad.code, 1);
   assert.match(bad.stderr, /Unknown team style/);
@@ -441,7 +441,7 @@ test('init preview and result report the existing team style for a folders-only 
   const repeat = await run(['--config', cfg]);
   assert.equal(repeat.code, 0, repeat.stderr);
   assert.match(repeat.stdout, /This folder already has a Weekly team\. It was left as it is\./);
-  assert.match(repeat.stdout, /Run the team kickoff/);
+  assert.match(repeat.stdout, /say hello/);
   assert.deepEqual(tree(ws), before);
   const plan = 'team/priorities.md';
   fs.writeFileSync(path.join(ws, plan), read(ws, plan).replaceAll('[TBD at kickoff]', 'Reviewed by Dana'));
@@ -449,12 +449,12 @@ test('init preview and result report the existing team style for a folders-only 
   const later = await run(['--config', configFile(dir, { team: 'none' })]);
   assert.equal(later.code, 0, later.stderr);
   assert.match(later.stdout, /This folder already has a Weekly team\. It was left as it is\./);
-  assert.doesNotMatch(later.stdout, /Run the team kickoff/);
+  assert.match(later.stdout, /say hello/);
   assert.deepEqual(tree(ws), afterKickoff);
   const teamBeforeForce = tree(path.join(ws, 'team'));
   const forced = await run(['--config', cfg, '--force']);
   assert.equal(forced.code, 0, forced.stderr);
-  assert.doesNotMatch(forced.stdout, /Run the team kickoff/);
+  assert.match(forced.stdout, /say hello/);
   assert.deepEqual(tree(path.join(ws, 'team')), teamBeforeForce);
 });
 
@@ -538,7 +538,7 @@ test('add-team adds a team to an existing workspace, and needs a style when ther
   const r = await run(['add-team', '--team', 'weekly', '--output', ws]);
   assert.equal(r.code, 0, r.stderr);
   assert.ok(exists(ws, 'team/START-HERE.md'));
-  assert.match(r.stdout, /Run the team kickoff/);
+  assert.match(r.stdout, /say hello/);
   assertPreserved(before, tree(ws), ['AGENTS.md', '_system/ownerfold.json']);
 
   const missing = path.join(dir, 'missing');
@@ -573,7 +573,7 @@ test('add-team reports a no-op only if there are no repairs or updates', async (
   const existing = await run(args);
   assert.equal(existing.code, 0, existing.stderr);
   assert.match(existing.stdout, /already in place/);
-  assert.doesNotMatch(existing.stdout, /Run the team kickoff/);
+  assert.doesNotMatch(existing.stdout, /say hello/);
   assert.deepEqual(tree(ws), before);
 
   fs.rmSync(path.join(ws, 'team/archive'), { recursive: true });
@@ -624,7 +624,7 @@ test('add-team previews and installs through damaged team markers with a repair 
   const installed = await run(args);
   assert.equal(installed.code, 0, installed.stderr);
   assert.match(installed.stdout, /Remove the stray marker lines and rerun add-team/);
-  assert.doesNotMatch(installed.stdout, /Run the team kickoff/);
+  assert.doesNotMatch(installed.stdout, /say hello/);
   assert.ok(exists(ws, 'team/CONTEXT.md'));
   assertPreserved(before, tree(ws), ['_system/ownerfold.json']);
 });
@@ -923,7 +923,7 @@ test('add-team explains when the map is not plain UTF-8 text', async () => {
   const result = await run(['add-team', '--team', 'goals', '-o', ws]);
   assert.equal(result.code, 0, result.stderr);
   assert.ok(result.stdout.includes('AGENTS.md is not plain UTF-8 text, so the team section was not added. Open it in a text editor, save it as UTF-8, then run this command again.'));
-  assert.doesNotMatch(result.stdout, /Run the team kickoff/);
+  assert.doesNotMatch(result.stdout, /say hello/);
   assert.ok(result.stdout.includes('The team files are in place. The map still needs the team section.'));
   assert.doesNotMatch(result.stdout, /Your Goals team (?:files are|is) in place/);
   assertPreserved(before, tree(ws), ['_system/ownerfold.json']);
@@ -1056,7 +1056,7 @@ test('doctor healthy summary counts zero, one and multiple notes', async () => {
   }
 });
 
-test('repeat init with the same team config points a finished team to its work session', async () => {
+test('repeat init with the same team config gives the same one next step', async () => {
   for (const [style, plan] of [['weekly', 'priorities'], ['growth', 'priorities'], ['goals', 'goals']]) {
     const dir = tmp();
     const ws = path.join(dir, 'ws');
@@ -1067,8 +1067,8 @@ test('repeat init with the same team config points a finished team to its work s
     const before = tree(ws);
     const result = await run(args);
     assert.equal(result.code, 0, result.stderr);
-    assert.ok(result.stdout.includes('Open this folder in your AI tool and say: "Run the work session."'));
-    assert.doesNotMatch(result.stdout, /Run the team kickoff/);
+    assert.ok(result.stdout.includes('Open this folder in your AI tool and say hello.'));
+    assert.ok(result.stdout.includes('It walks you through the rest, one short step at a time.'));
     assert.deepEqual(tree(ws), before);
   }
 });

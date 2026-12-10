@@ -922,7 +922,7 @@ test('init appends one team section to a kept map and explains an undecodable ma
     if (original.includes(0xff)) {
       assert.deepEqual(saved, original);
       assert.ok(install.stdout.includes('AGENTS.md is not plain UTF-8 text, so the team section was not added. Open it in a text editor, save it as UTF-8, then run this command again.'));
-      assert.doesNotMatch(install.stdout, /Run the team kickoff/);
+      assert.doesNotMatch(install.stdout, /say hello/);
       fs.writeFileSync(path.join(root, 'AGENTS.md'), '# Saved as UTF-8');
       assert.match((await run(args)).stdout, /Added the team section to AGENTS\.md/);
     } else {
@@ -991,7 +991,7 @@ test('legacy area names returned as NFD are recognized in NFC', async () => {
   assert.deepEqual((await inferConfig(root)).config.departments, ['café']);
 });
 
-test('init with no team selection reports the existing style and only suggests a pending kickoff', async () => {
+test('init with no team selection reports the existing style and gives the one next step', async () => {
   const root = tmp();
   await scaffold(sampleConfig({ outputDir: root, team: 'weekly' }));
   const file = path.join(tmp(), 'config.json');
@@ -1006,7 +1006,7 @@ test('init with no team selection reports the existing style and only suggests a
     const result = await run(args);
     assert.equal(result.code, 0, result.stderr);
     assert.ok(result.stdout.includes('This folder already has a Weekly team. It was left as it is.'));
-    assert.equal(result.stdout.includes('Run the team kickoff'), pending);
+    assert.ok(result.stdout.includes('say hello'));
     assert.deepEqual(tree(root), snapshot);
   }
 });
@@ -1107,14 +1107,13 @@ test('company names keep list markers in headings, sentences and the install rec
   }
 });
 
-test('the default voice and brand document keeps general channel rows', async () => {
+test('the default voice and brand document starts short: a dozen blanks and no channel table', async () => {
   const root = tmp();
   await scaffold(sampleConfig({ outputDir: root }));
   const page = read(root, 'company/voice-brand.md');
-  assert.doesNotMatch(page, /^\| LinkedIn \|/m);
-  for (const channel of ['Email', 'Website', 'Proposals']) {
-    assert.ok(page.includes('| ' + channel + ' | [TBD] | [TBD] |'));
-  }
+  assert.doesNotMatch(page, /^\| (LinkedIn|Email|Website|Proposals) \|/m);
+  assert.ok(page.includes('## Who we serve'));
+  assert.ok(page.match(/\[TBD/g).length <= 12, String(page.match(/\[TBD/g).length));
 });
 
 test('quick navigation uses action wording for custom areas and products and keeps preset wording', async () => {

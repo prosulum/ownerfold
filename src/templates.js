@@ -91,7 +91,9 @@ ${company.description}${company.tagline ? `\n\n*${company.tagline}*` : ''}
 ${config.owner ? `\n**Owner:** ${config.owner}\n` : ''}
 This folder is the map of ${company.name} for any AI tool. An agent reads \`CONTEXT.md\` to find the right workspace, loads only what that workspace names, does its work, and reports.
 
-**How to work:** act on routine work without asking for approval, then report what you did. Ask the owner for any name, price, date or policy these files do not hold, and when a rule in this workspace says a decision is theirs.${keepingSection(keeping)}
+**How to work:** act on routine work without asking for approval, then report what you did. Ask the owner for any name, price, date or policy these files do not hold, and when a rule in this workspace says a decision is theirs.
+
+**Setup:** when the owner is in the conversation, open \`_system/setup.md\` before you end your first reply and do what it says. It names the one setup step to offer next, or tells you to say nothing. Skip this in a scheduled job.${keepingSection(keeping)}
 
 ---
 
@@ -118,8 +120,9 @@ ${productRows}
 │
 ├── projects/                       ← Time-bounded work, one folder each
 │
-${hasTeam ? '├── team/                           ← Your AI team: roles, plan, schedule, reports\n│\n' : ''}└── _system/                        ← ${infra ? 'Templates, checkup, hosting notes' : 'Project templates and the checkup'}
+${hasTeam ? '├── team/                           ← Your AI team: roles, plan, schedule, reports\n│\n' : ''}└── _system/                        ← ${infra ? 'Setup steps, templates, checkup, hosting notes' : 'Setup steps, project templates and the checkup'}
     ├── CONTEXT.md
+    ├── setup.md
     ├── checkup.md
 ${infra ? '    ├── infra/\n' : ''}${config.infra.hasVps ? `    │   ${config.infra.hasLocalServer ? '├──' : '└──'} vps.md\n` : ''}${config.infra.hasLocalServer ? `    │   └── ${localServerFile(config)}\n` : ''}    └── templates/
         ├── biz-initiative/
@@ -288,7 +291,7 @@ export function generateCompanyContextMd(config) {
 
 ## Folder contents
 
-- \`voice-brand.md\`: Tone, personality, messaging rules, audience profiles
+- \`voice-brand.md\`: How the business sounds and who it serves
 - \`products.md\`: Product catalog, descriptions, positioning
 - \`sop-sources.md\`: where the team's written processes (SOPs) live. Read them there; edit them only when asked
 
@@ -323,52 +326,24 @@ ${company.tagline ? `**Tagline:** ${company.tagline}` : '**Tagline:** [TBD]'}
 
 **Tone:** [TBD: for example professional but approachable, confident, direct]
 
-**Personality traits:**
-- [TBD]
-- [TBD]
-- [TBD]
-
 **We sound like:** [TBD: describe the voice in 1 sentence]
 
 **We never sound:** [TBD: what to avoid]
-
----
-
-## Messaging rules
-
-**Core value proposition:** [TBD]
-
-**Key messages:**
-1. [TBD]
-2. [TBD]
-3. [TBD]
 
 **Words we use:** [TBD]
 **Words we avoid:** [TBD]
 
 ---
 
-## Audience profiles
+## Who we serve
 
-### Primary audience
 - **Who:** [TBD]
-- **Pain point:** [TBD]
+- **Their problem:** [TBD]
 - **What they want:** [TBD]
-- **How we talk to them:** [TBD]
 
-### Secondary audience
-- **Who:** [TBD]
-- **Pain point:** [TBD]
+**Why they pick us:** [TBD]
 
----
-
-## Channel-specific notes
-
-| Channel | Tone Adjustment | Format |
-|---------|----------------|--------|
-| Email | [TBD] | [TBD] |
-| Website | [TBD] | [TBD] |
-| Proposals | [TBD] | [TBD] |
+Add a section here for anything else that shapes how the business sounds, such as a second audience or a rule for one channel.
 `;
 }
 
@@ -657,11 +632,13 @@ export function generateSystemContextMd(config) {
 |------|-----------|------|
 | Use a project template | \`templates/[type]/CONTEXT.md\` | Everything else |
 | Run a workspace checkup | \`checkup.md\` | Everything else |
+| Offer the next setup step | \`setup.md\` | Everything else |
 ${infraRows}
 ---
 
 ## Folder contents
 
+- \`setup.md\`: the setup steps that wait for the owner, and how to offer them
 - \`checkup.md\`: how to check that this workspace is healthy, and how to put that on a timer
 - \`ownerfold.json\`: what was installed here (read by the \`ownerfold\` command)
 - \`templates/\`: project type templates (biz-initiative, process, product-build)

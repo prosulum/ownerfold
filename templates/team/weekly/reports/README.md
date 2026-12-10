@@ -22,6 +22,7 @@ Reads `../numbers.md`, `../priorities.md`, `../todos.md`, `../issues.md`, `../fo
 5. Priorities: one line each with the owner, the status and the next step.
 6. Decided this week: each decision and who has the next step.
 7. Next week: the to-dos due, by role.
+8. Other pages: one closing line that names the other reports on this page, so the owner knows what they can ask for.
 
 ## Weekly numbers
 

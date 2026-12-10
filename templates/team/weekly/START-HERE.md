@@ -2,10 +2,14 @@
 
 You now have an AI team. You set the direction. They run the week.
 
-## Do these two things now
+## Getting started
 
-1. Open this folder in your AI tool and say: **"Run the team kickoff."** It asks about your goals and your numbers and fills in the plan. It takes about 20 minutes, and you can answer "you pick" to anything.
-2. Then say: **"Set up the team schedule."** If your AI tool has a timer feature, the work runs by itself from then on. If it has none, the work runs whenever you say "run the work session" or "run the weekly meeting".
+Open this folder in your AI tool and say hello. Your Chief of Staff offers the setup one step at a time, starting with these two:
+
+1. **The kickoff.** It asks about your goals and your numbers and fills in the plan. It takes about 20 minutes, and you can answer "you pick" to anything.
+2. **The schedule.** About two minutes. If your AI tool has a timer feature, the work runs by itself from then on. If it has none, the work runs whenever you ask for it.
+
+Stop whenever you need to. It picks up where you left off, and it reminds you at most once a week until the setup is finished. Say "don't remind me" and the reminders stop. Ask "what is left to set up?" at any time.
 
 ## Each week: about 30 minutes
 
@@ -16,6 +20,8 @@ You now have an AI team. You set the direction. They run the week.
 Once a quarter the team brings you a draft of the next quarter's priorities to approve.
 
 ## Things you can say any time
+
+Nothing here needs memorizing. Ask in your own words. These are examples.
 
 - "How are we doing?"
 - "Run the weekly meeting with me."

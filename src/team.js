@@ -393,6 +393,11 @@ export async function checkupFile() {
   return ['_system/checkup.md', fill(await readTemplate('system/checkup.md'), { npx: RUN })];
 }
 
+/** The setup steps that wait for the owner, and how the AI offers them. Every install gets it. */
+export async function setupFile() {
+  return ['_system/setup.md', fill(await readTemplate('system/setup.md'), { npx: RUN })];
+}
+
 const BLOCK_START = '<!-- ownerfold:team:start -->';
 const BLOCK_END = '<!-- ownerfold:team:end -->';
 

@@ -473,10 +473,6 @@ function teamPlanning(text, style) {
 }
 
 /** A planning row still asks for the kickoff to fill it in. */
-export function teamKickoffPending(text, style) {
-  return teamPlanning(text, style).pendingKickoff;
-}
-
 function countUnassignedData(rows, openTodos) {
   const normalize = (text) => text.toLowerCase().replace(/-/g, ' ')
     .replace(/([\p{L}\p{M}\p{N}])s(?![\p{L}\p{M}\p{N}])/gu, '$1').replace(/\s+/g, ' ');
@@ -544,8 +540,10 @@ async function checkTeam(root, style, todayStr, add, reader, unready) {
   const planFile = style === 'goals' ? 'goals.md' : 'priorities.md';
   const plan = await read(planFile);
   const { rows: planningRows, pendingKickoff } = teamPlanning(plan, style);
-  if (pendingKickoff) {
-    add('look', 'The team kickoff has not been run yet. Open this folder in your AI tool and say: "Run the team kickoff."');
+  // An owner who said "don't remind me" has that written on the setup page. Respect it here too.
+  const kickoffDeclined = /^\|\s*Team kickoff\s*\|[^|\n]*\|\s*never\s*\|/m.test(await reader.read('_system/setup.md') ?? '');
+  if (pendingKickoff && !kickoffDeclined) {
+    add('look', 'The team kickoff has not been run yet. Your AI offers it the next time you talk to it in this folder.');
   } else if (planningRows.some(([name]) => name)) {
     if ((await read('CONTEXT.md'))?.includes('[TBD at kickoff')) {
       add('look', 'team/CONTEXT.md still has blank rows under Who does what. Tell your AI: "Fill in the blank rows in team/CONTEXT.md."');
@@ -831,6 +829,9 @@ export async function runDoctor(root, opts = {}) {
     }
     if (paths.get('_system/checkup.md')?.kind === 'file' && !agents.includes('_system/checkup.md')) {
       add('info', 'AGENTS.md does not mention the checkup yet. Tell your AI: "Add the checkup to the map."');
+    }
+    if (paths.get('_system/setup.md')?.kind === 'file' && !/^\*\*Setup:\*\*.*_system\/setup\.md/m.test(agents)) {
+      add('info', 'AGENTS.md has no Setup paragraph yet, so your AI does not offer the setup steps. Tell your AI: "Add the Setup paragraph to the map, as _system/checkup.md says."');
     }
   }
   if (diskStyle === 'unknown') {

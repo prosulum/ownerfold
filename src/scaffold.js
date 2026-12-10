@@ -30,7 +30,7 @@ import {
 import {
   TEAM_STYLES,
   teamFiles,
-  checkupFile,
+  checkupFile, setupFile,
   agentsTeamBlock,
   teamBlockState,
   withTeamBlock,
@@ -150,6 +150,8 @@ export async function manifestFor(config) {
   });
 }
 
+const SETUP_PATH = '_system/setup.md';
+
 const serializeManifest = (manifest) => JSON.stringify(manifest, null, 2) + '\n';
 
 /**
@@ -196,6 +198,7 @@ export async function buildPlan(config, keeping) {
   // _system/
   files.push(['_system/CONTEXT.md', generateSystemContextMd(config)]);
   files.push(await checkupFile());
+  files.push(await setupFile());
   files.push([MANIFEST_PATH, await manifestFor(config)]);
   if (config.infra.hasVps || config.infra.hasLocalServer) dirs.push('_system/infra');
 
@@ -414,6 +417,10 @@ export async function scaffold(config, opts = {}) {
     plan.dirs = plan.dirs.filter((rel) => !rel.startsWith('team/'));
   }
   if (opts.repair) plan.files = plan.files.filter(([rel]) => rel !== 'AGENTS.md');
+  // --force rebuilds the pages. The owner's setup answers ("done", "never") are not ours to reset.
+  if (opts.force && await pathExists(path.join(root, SETUP_PATH))) {
+    plan.files = plan.files.filter(([rel]) => rel !== SETUP_PATH);
+  }
   if (opts.force && !opts.repair && manifest) {
     const entry = plan.files.find(([rel]) => rel === MANIFEST_PATH);
     entry[1] = serializeManifest(mergeManifest(manifest, JSON.parse(entry[1])));
@@ -429,10 +436,7 @@ export async function scaffold(config, opts = {}) {
   const keptMapText = !opts.repair && (keeping.sync || keeping.git) &&
       !result.created.includes('AGENTS.md') && !result.overwritten.includes('AGENTS.md')
     ? map.keptMapText ?? await readWorkspaceText(root, 'AGENTS.md') : undefined;
-  const planningFile = style === 'goals' ? 'team/goals.md' : 'team/priorities.md';
-  const planningText = !opts.repair && (existingTeam || result.kept.includes(planningFile))
-    ? await readWorkspaceText(root, planningFile) : undefined;
-  return { ...result, ...mapStatus, keeping, keptMapText, style, existingTeam, planningText };
+  return { ...result, ...mapStatus, keeping, keptMapText, style, existingTeam };
 }
 
 /** Read `_system/ownerfold.json`, or null when it is missing or unreadable. */

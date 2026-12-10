@@ -1,7 +1,7 @@
 # Workspace checkup
 
 **When:** once a month, and any time your AI seems to be reading the wrong files
-**How to start it:** tell your AI "run a checkup"
+**How to start it:** ask your AI for a checkup, or let the timer run it
 
 The checkup keeps this workspace healthy so every AI session starts from a true map. Fix what you can. Bring the owner a short recommendation for the rest.
 
@@ -15,9 +15,10 @@ The checkup keeps this workspace healthy so every AI session starts from a true 
    - A project that is finished but still listed as active in `PROJECT-REGISTRY.md`. Update its status.
    - An `AGENTS.md` that has grown past 200 lines. Move detail into the folder it belongs to and leave a one-line pointer.
    - A map that does not mention the checkup. Add a row to the task table in `AGENTS.md`: check that this workspace is healthy, with `_system/checkup.md` as the file to read.
+   - A map with no Setup paragraph. Add this paragraph to `AGENTS.md`, right after "How to work": "**Setup:** when the owner is in the conversation, open `_system/setup.md` before you end your first reply and do what it says. It names the one setup step to offer next, or tells you to say nothing. Skip this in a scheduled job."
    - Blank rows in the team's CONTEXT.md. Fill them as the roles step of the team's kickoff page says.
    - Duplicate files. See "Duplicate files" below.
-4. **Fill three blanks.** Find the three `[TBD]` placeholders that would help most if filled, and ask the owner for them, one question at a time.
+4. **Fill three blanks.** When the owner is in the conversation, find the three `[TBD]` placeholders that would help most if filled and ask for them, one question at a time. In a scheduled run, skip this step.
 5. **Report.** Tell the owner in a few plain sentences what you fixed and what you recommend.
 
 ## Duplicate files

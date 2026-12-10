@@ -159,7 +159,7 @@ test('repair prints the blocking item and puts back unrelated missing paths', as
   const printed = output.mock.calls.map(({ arguments: [line] }) => line).join('\n');
   assert.match(printed, /FIX\s+"team\/roles" is a link that leads outside this folder\./);
   assert.match(printed, /Fix the item named above, then run --fix again\./);
-  assert.doesNotMatch(printed, /Run again with --fix to put back missing files and folders/);
+  assert.doesNotMatch(printed, /To put back missing files and folders, run:/);
   for (const rel of ['CLAUDE.md', 'company/voice-brand.md', 'departments/sales/output']) {
     assert.equal(exists(root, rel), true);
   }
@@ -352,6 +352,42 @@ test('a file occupying team gets a fix and is preserved', async () => {
   const report = await runDoctor(root, { fix: true });
   assert.deepEqual(messages(report, 'fix'), ['"team" is a file. Rename it so the team folder can go there.']);
   assert.deepEqual(tree(root), snapshot);
+});
+
+test('a workspace from an older version gets its setup page back and a note to add it to the map', async () => {
+  for (const style of ['none', 'weekly']) {
+    const root = await workspace(style);
+    const note = 'AGENTS.md has no Setup paragraph yet, so your AI does not offer the setup steps. Tell your AI: "Add the Setup paragraph to the map, as _system/checkup.md says."';
+    const paragraph = '**Setup:** when the owner is in the conversation, open `_system/setup.md` before you end your first reply and do what it says. It names the one setup step to offer next, or tells you to say nothing. Skip this in a scheduled job.';
+    assert.ok(read(root, 'AGENTS.md').includes(paragraph));
+    assert.ok(!messages(await runDoctor(root), 'info').includes(note));
+    // An older workspace has neither the page nor the paragraph that points to it.
+    // A mention of the page elsewhere in the map does not count: only the paragraph makes the AI offer the steps.
+    write(root, 'AGENTS.md', read(root, 'AGENTS.md').replace(paragraph, 'See `_system/setup.md` some time.'));
+    fs.rmSync(path.join(root, '_system/setup.md'));
+    const map = read(root, 'AGENTS.md');
+    const report = await runDoctor(root, { fix: true });
+    assert.ok(exists(root, '_system/setup.md'));
+    assert.equal(read(root, 'AGENTS.md'), map);
+    assert.ok(messages(report, 'info').includes(note));
+    assert.ok(read(root, '_system/checkup.md').includes(paragraph));
+  }
+});
+
+test('doctor stops asking for the kickoff once the owner has said never on the setup page', async () => {
+  const root = await workspace('weekly');
+  const pending = (report) => messages(report, 'look').filter((message) => message.startsWith('The team kickoff has not been run yet.'));
+  assert.deepEqual(pending(await runDoctor(root)), ['The team kickoff has not been run yet. Your AI offers it the next time you talk to it in this folder.']);
+  write(root, '_system/setup.md', read(root, '_system/setup.md').replace('| Team kickoff | A team | open |', '| Team kickoff | A team | never |'));
+  assert.deepEqual(pending(await runDoctor(root)), []);
+});
+
+test('init --force keeps the answers on the setup page', async () => {
+  const root = await workspace('none');
+  const answered = read(root, '_system/setup.md').replace('| An AI team | Folders only | open |', '| An AI team | Folders only | never |').replace('**Last offer:** none yet', '**Last offer:** 2026-01-05');
+  write(root, '_system/setup.md', answered);
+  await scaffold(sampleConfig({ outputDir: root }), { force: true });
+  assert.equal(read(root, '_system/setup.md'), answered);
 });
 
 test('doctor notes missing checkup and team directions in existing maps', async () => {
