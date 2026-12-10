@@ -1,50 +1,91 @@
-import fs from 'fs-extra';
+import { readFile } from 'node:fs/promises';
 
 const PKG_URL = new URL('../package.json', import.meta.url);
 
-/** Read the package version straight from package.json so --version never drifts. */
+const version = JSON.parse(await readFile(PKG_URL, 'utf8')).version;
+export const RUN = `npx ownerfold@${version.split('.')[0]}`;
+
 export async function getVersion() {
-  const pkg = await fs.readJson(PKG_URL);
-  return pkg.version;
+  return version;
 }
 
-export const HELP = `
-  ownerfold  (formerly foldermind)
+export const HELP = `ownerfold
 
-  Give any AI a map of your business: an AI workspace with routing,
-  memory, and a self-updating architecture, in one command.
+  Give your AI tool a map of your business with an organized workspace
+  in plain folders and an optional AI team.
 
   USAGE
-    npx ownerfold [command] [options]
-    ownerfold [command] [options]      (after: npm install -g ownerfold)
+    ${RUN} [command] [options]
 
   COMMANDS
-    init                 Create a workspace (default; runs the interactive setup)
+    init                 Create a workspace (the default)
+    guide                Print the setup guide for your AI assistant to follow
+    add-team             Add an AI team to a workspace you already have
+    doctor               Check that a workspace is healthy
+    help                 Show this help
 
-  OPTIONS
-    -o, --output <dir>   Where to create the workspace (default: current directory)
-        --config <file>  Build from a JSON config instead of prompting
-                         (non-interactive; ideal for CI and scripting)
-        --dry-run        Show what would be created without writing anything
-    -f, --force          Overwrite an existing workspace without asking
-    -y, --yes            Skip confirmation prompts (assume "yes"; overwrites like --force)
-        --example-config Print an example --config JSON file and exit
-    -v, --version        Print the version and exit
-    -h, --help           Show this help and exit
+  INIT OPTIONS
+    -o, --output <dir>   Override the workspace folder
+        --team <style>   Override the team style with none, weekly, growth or goals
+        --config <file>  Read a JSON file and skip all questions
+        --dry-run        Preview what would be created, kept or replaced
+    -y, --yes            Skip the final "Create it?" question in terminal setup
+    -f, --force          Replace existing files in the setup plan
+
+    Terminal setup suggests a folder named after the business. Press Enter to
+    skip the team, or choose to add one and press Enter for weekly.
+    --config uses outputDir from the JSON file, or the current directory if
+    omitted. A new workspace starts without a team if the file omits team.
+    Setup keeps existing files unless you pass --force.
+
+  ADD-TEAM OPTIONS
+    -o, --output <dir>   Workspace folder (default: the current folder, or the nearest workspace above it)
+        --team <style>   weekly, growth or goals. Required without a terminal.
+                         In a terminal, the style prompt defaults to weekly.
+        --dry-run        Preview team changes without writing
+
+  DOCTOR OPTIONS
+    -o, --output <dir>   Workspace folder (default: the current folder, or the nearest workspace above it)
+        --fix            Put back missing files and folders where possible
+        --dry-run        Preview repairs without writing. Requires --fix.
+        --json           Print the checkup result as JSON
+
+    Doctor checks without writing by default. It exits with status 1 when anything is marked FIX.
+
+  GLOBAL OPTIONS
+        --example-config Print an example config and exit. Use on its own.
+    -v, --version        Print the version and exit. Use on its own.
+    -h, --help           Show this help
+
+  TEAM STYLES
+    weekly   One weekly meeting, quarterly priorities, weekly numbers.
+             Fits most owner-led businesses.
+    growth   Adds a daily check-in, a monthly review and a money page.
+             Fits a business with managers and several teams.
+    goals    Two or three goals a quarter and one short weekly check-in.
+             The lightest option.
 
   EXAMPLES
-    # Interactive setup in the current directory
-    ownerfold
+    # Let your AI assistant walk you through it
+    ${RUN} guide
 
-    # Interactive setup into a specific folder
-    ownerfold --output ./my-workspace
+    # Answer the questions yourself
+    ${RUN} --output ./my-business
 
-    # Preview without writing
-    ownerfold --dry-run --output ./my-workspace
+    # See the plan first
+    ${RUN} --dry-run --output ./my-business
 
-    # Non-interactive (CI / scripting)
-    ownerfold --example-config > workspace.json   # then edit it
-    ownerfold --config workspace.json --output ./my-workspace
+    # Add a team later
+    ${RUN} add-team --team weekly --output ./my-business
+
+    # Check a workspace, then repair what is missing
+    ${RUN} doctor --output ./my-business
+    ${RUN} doctor --fix --dry-run --output ./my-business
+    ${RUN} doctor --fix --output ./my-business
+
+    # No questions (scripts)
+    ${RUN} --example-config > workspace.json
+    ${RUN} --config workspace.json
 
   Docs: https://github.com/prosulum/ownerfold
 `;

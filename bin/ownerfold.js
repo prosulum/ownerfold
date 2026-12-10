@@ -1,21 +1,25 @@
 #!/usr/bin/env node
-
-import chalk from 'chalk';
 import { main } from '../src/cli.js';
+import { c, Cancelled, filesystemError } from '../src/ui.js';
 
-// A broken pipe (e.g. piping into `head`) should exit quietly, not crash.
+// `ownerfold --help | head` closes the pipe early; exit quietly instead of crashing.
 process.stdout.on('error', (err) => {
-  if (err.code === 'EPIPE') process.exit(0);
+  if (err && err.code === 'EPIPE') process.exit(0);
+  process.exitCode = 1;
 });
 
-try {
-  await main(process.argv.slice(2));
-} catch (err) {
-  // Ctrl-C / ESC out of an interactive prompt.
-  if (err && err.name === 'ExitPromptError') {
-    console.log(chalk.gray('\n  Cancelled.\n'));
-    process.exit(0);
-  }
-  console.error(chalk.red('\n  Error: ') + (err && err.message ? err.message : String(err)) + '\n');
-  process.exit(1);
-}
+main(process.argv.slice(2))
+  .then((code) => {
+    if (typeof code === 'number' && code !== 0) process.exitCode = code;
+  })
+  .catch((err) => {
+    // Prompt cancellation always occurs before writes.
+    if (err instanceof Cancelled) {
+      console.log(c.gray('\n  Cancelled. Nothing was written.\n'));
+      process.exitCode ??= 130;
+      return;
+    }
+    const message = err.code ? filesystemError(err) || 'Could not finish this command. Check the path and its permissions.' : err.message;
+    console.error(c.red('\n  Error: ', process.stderr) + message + '\n');
+    process.exitCode = 1;
+  });

@@ -2,8 +2,8 @@
 //
 // Legacy Windows consoles (cmd.exe / older conhost) frequently run on an OEM
 // code page (437/850) and mangle multi-byte Unicode glyphs into `?` or mojibake.
-// Modern terminals — Windows Terminal, VS Code, ConEmu/Cmder, Git Bash, WSL, and
-// every macOS/Linux terminal — render Unicode fine. We detect capability and fall
+// Modern terminals (Windows Terminal, VS Code, ConEmu/Cmder, Git Bash, WSL, and
+// every macOS/Linux terminal) render Unicode fine. We detect capability and fall
 // back to code-page-safe alternatives (the same convention the `figures` package
 // uses) so output looks correct everywhere without a runtime dependency.
 
@@ -32,7 +32,6 @@ const TABLE = {
   cross: ['✗', 'x'],
   bullet: ['•', '-'],
   arrow: ['→', '->'],
-  dash: ['—', '--'],
   middot: ['·', '-'],
   pointer: ['❯', '>'],
 };

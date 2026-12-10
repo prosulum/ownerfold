@@ -1,222 +1,262 @@
 // All workspace file generators. Each function takes a config object and returns a string.
 
-import { slugify } from './config.js';
+import { slugify, today } from './config.js';
+import { titleFromSlug } from './team.js';
 
-const toTitle = str => str.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+const toTitle = titleFromSlug;
+
+// Hosting pages and every mention of them exist only when the owner said there is a server.
+const hasInfra = (config) => Boolean(config.infra && (config.infra.hasVps || config.infra.hasLocalServer));
+
+// Tree rows for the map: the last row of a group closes it.
+const treeRows = (names) =>
+  names.map((n, i) => `│   ${i === names.length - 1 ? '└──' : '├──'} ${n}/`).join('\n');
 
 // The on-disk filename for the local-server infra doc. Must match scaffold.js.
 const localServerFile = (config) =>
   (slugify(config.infra.localServerName) || 'local-server') + '.md';
 
-// ─── CLAUDE.md ───────────────────────────────────────────────────────────────
+// ─── AGENTS.md (the map) ─────────────────────────────────────────────────────
 
-export function generateClaudeMd(config) {
+const DEPT_NAV = {
+  marketing: 'Write marketing copy or campaigns',
+  sales: 'Work on a sales process or pipeline',
+  operations: 'Design a workflow or write a process',
+  finance: 'Work on the numbers, invoices or reports',
+  hr: 'Hire, onboard or write a people policy',
+  'customer-success': 'Help or keep a customer',
+};
+
+function keepingSection({ sync, git, gitInside } = {}) {
+  if (sync) {
+    const service = sync === 'a sync app' ? 'the sync app' : sync;
+    const gitHabit = gitInside
+      ? '\n- This folder is also a git repository, and the two do not mix well in one folder. Follow "Git and sync together" in `_system/checkup.md`, then replace this line as that page says.'
+      : '';
+    return `
+
+## This folder syncs
+
+${sync === 'a sync app' ? 'A sync app' : sync} keeps this folder the same on every device you use. Three habits keep it clean.
+
+- Code lives outside this folder. Put a code repository in a folder ${service} does not carry, such as a code folder in your home folder, push it to a place online where code is kept, such as GitHub, and write where it is in that project's \`CONTEXT.md\`.
+- One device writes at a time. Read a file again right before you change it, so a change from the other computer is never written over. Run scheduled jobs on one computer only.
+- Before you work on a file, look beside it for a second copy. Its name gains "conflicted copy", "sync-conflict", a computer's name, or a single digit such as "plan 2" or "plan (1)". Merge it first, as "Duplicate files" in \`_system/checkup.md\` says.${gitHabit}`;
+  }
+  if (git) return `
+
+## This folder is in git
+
+- When the repository has a remote, start each session with \`git pull\`.
+- End each piece of work with a commit of the files you changed in this folder, with a message that says what changed, then \`git push\` when there is a remote.
+- If a pull or a push reports a conflict, keep every line from both versions, finish the merge, and tell the owner in one sentence what you combined. Ask only when both versions changed the same line.`;
+  return '';
+}
+
+export function generateAgentsMd(config, keeping) {
   const { company, departments, products } = config;
-  const deptRows = departments.map(d => `│   ├── ${d}/`).join('\n');
+  const hasTeam = config.team && config.team.style !== 'none';
+  const infra = hasInfra(config);
+  const deptRows = departments.length
+    ? treeRows(departments)
+    : '│   └── (add an area by creating a folder with a CONTEXT.md)';
   const productRows = products.length
-    ? products.map(p => `│   ├── ${p.slug}/`).join('\n')
+    ? treeRows(products.map(p => p.slug))
     : '│   └── (add products as you build them)';
 
   const navRows = [
-    '| **Capture scattered thoughts / voice notes** | Paste here — I will route and update automatically |',
+    '| **Capture scattered thoughts or voice notes** | Paste them here. I route and file them (see Update protocol) |',
     '| **Create a new project** | Say: "New project: [description]" |',
-    '| **Write marketing copy or campaigns** | `departments/marketing/CONTEXT.md` |',
-    '| **Work on a sales process or pipeline** | `departments/sales/CONTEXT.md` |',
-    ...(departments.includes('operations') ? ['| **Design a client workflow** | `departments/operations/CONTEXT.md` |'] : []),
-    ...departments.filter(d => !['marketing','sales','operations'].includes(d)).map(d =>
-      `| **${toTitle(d)} work** | \`departments/${d}/CONTEXT.md\` |`
+    ...departments.map(d =>
+      `| **${Object.hasOwn(DEPT_NAV, d) ? DEPT_NAV[d] : `Work on ${toTitle(d)}`}** | \`departments/${d}/CONTEXT.md\` |`
     ),
-    ...products.map(p => `| **${p.name} product work** | \`products/${p.slug}/CONTEXT.md\` |`),
+    ...products.map(p => `| **Work on the ${p.name} product** | \`products/${p.slug}/CONTEXT.md\` |`),
   ].join('\n');
 
-  const infraSection = config.infra.hasVps || config.infra.hasLocalServer ? `
-## Devices & Sync
+  const infraSection = infra ? `
+## Devices & sync
 
 | Device | Role | Sync |
 |--------|------|------|
-| Primary machine | Development & operations | Cloud sync (Dropbox / OneDrive / etc.) |${config.infra.hasVps ? `\n| VPS (${config.infra.vpsHost || 'TBD'}) | Web app deployment | Git only |` : ''}${config.infra.hasLocalServer ? `\n| ${config.infra.localServerName || 'Local Server'} | Always-on automation | Selective sync |` : ''}
+| Primary machine | Day-to-day work | [TBD: how this folder is synced or backed up] |${config.infra.hasVps ? `\n| VPS (${config.infra.vpsHost || 'TBD'}) | Hosting for web apps | [TBD] |` : ''}${config.infra.hasLocalServer ? `\n| ${config.infra.localServerName || 'Local Server'} | [TBD: what runs on it] | [TBD] |` : ''}
 
 ---
 ` : '';
 
-  return `# ${company.name} — Workspace Map
+  return `# ${company.name}: Workspace Map
 
-## What This Is
+## What this is
 
 ${company.description}${company.tagline ? `\n\n*${company.tagline}*` : ''}
+${config.owner ? `\n**Owner:** ${config.owner}\n` : ''}
+This folder is the map of ${company.name} for any AI tool. An agent reads \`CONTEXT.md\` to find the right workspace, loads only what that workspace names, does its work, and reports.
 
-A workspace system for ${company.name}. An agent drops into a workspace, reads its CONTEXT.md, does its work, and exits.
-
-**CONTEXT.md** (top-level) routes you to the right workspace. This file is the map.
-
-**How to work:** act on routine work without asking for approval, then report what you did. Stop and ask only when information you need is not in these files (never guess names, prices, dates or policies) or when a rule in this workspace says to escalate.
+**How to work:** act on routine work without asking for approval, then report what you did. Ask the owner for any name, price, date or policy these files do not hold, and when a rule in this workspace says a decision is theirs.${keepingSection(keeping)}
 
 ---
 
-## Folder Structure
+## Folder structure
 
 \`\`\`
 workspace/
 ├── AGENTS.md                       ← You are here (always loaded)
 ├── CLAUDE.md, GEMINI.md            ← One-line pointers to AGENTS.md
-├── CONTEXT.md                      ← Task router
-├── PROJECT-REGISTRY.md             ← Index of all active projects
+├── CONTEXT.md                      ← Which folder handles which task
+├── PROJECT-REGISTRY.md             ← Index of all projects
 │
 ├── company/                        ← Evergreen company knowledge
 │   ├── CONTEXT.md
 │   ├── voice-brand.md              ← Brand voice, tone, messaging rules
 │   ├── products.md                 ← Product catalog
-│   └── sop-sources.md              ← Where your team's SOPs live (e.g. Google Docs)
+│   └── sop-sources.md              ← Where your team's written processes live
 │
-├── departments/                    ← Department workspaces
+├── departments/                    ← One workspace per area of the business
 ${deptRows}
 │
 ├── products/                       ← Product-specific workspaces
 ${productRows}
 │
-├── projects/                       ← Time-bounded initiatives
-│   └── (auto-created per project)
+├── projects/                       ← Time-bounded work, one folder each
 │
-└── _system/                        ← Infrastructure & templates
+${hasTeam ? '├── team/                           ← Your AI team: roles, plan, schedule, reports\n│\n' : ''}└── _system/                        ← ${infra ? 'Templates, checkup, hosting notes' : 'Project templates and the checkup'}
     ├── CONTEXT.md
-    ├── infra/
-${config.infra.hasVps ? '    │   ├── vps.md\n' : ''}${config.infra.hasLocalServer ? `    │   └── ${localServerFile(config)}\n` : ''}    └── templates/
+    ├── checkup.md
+${infra ? '    ├── infra/\n' : ''}${config.infra.hasVps ? `    │   ${config.infra.hasLocalServer ? '├──' : '└──'} vps.md\n` : ''}${config.infra.hasLocalServer ? `    │   └── ${localServerFile(config)}\n` : ''}    └── templates/
         ├── biz-initiative/
-        ├── va-workflow/
+        ├── process/
         └── product-build/
 \`\`\`
 
 ---
 
-## Quick Navigation
+## Quick navigation
 
 | Want to... | Go here |
 |------------|---------|
 ${navRows}
-| **Find or draft a team SOP** | \`company/sop-sources.md\` (where the team's SOPs live; draft new ones in \`projects/\`) |
-| **Check or update infrastructure** | \`_system/CONTEXT.md\` |
-
+| **Find or draft a written process (SOP)** | \`company/sop-sources.md\` (where they live; draft new ones in \`projects/\`) |
+| **See every project** | \`PROJECT-REGISTRY.md\` |
+| **Check that this workspace is healthy** | \`_system/checkup.md\` |
+${infra ? '| **Check or update hosting and servers** | `_system/CONTEXT.md` |\n' : ''}
 ---
 
-## Active Projects
+## New project creation
 
-| Slug | Type | Department | Status | Path |
-|------|------|-----------|--------|------|
-| (none yet — projects auto-registered here) | | | | |
-
----
-
-## New Project Creation
-
-When I say **"New project: [description]"**:
-1. Parse → infer type (biz-initiative / va-workflow / product-build), department, and a slug
-2. Copy the matching template from \`_system/templates/\`
-3. Create \`projects/[slug]/\` with the template files
-4. Add a row to **Active Projects** above and to \`PROJECT-REGISTRY.md\`
+When the owner says **"New project: [description]"**:
+1. Work out the type, the department, and a short folder name in lowercase with hyphens. The types:
+   - \`biz-initiative\`: anything with an end date that is not a product, such as a campaign, a launch, an event or a hire
+   - \`process\`: writing down how a job gets done so someone else can do it
+   - \`product-build\`: making or changing something the business sells
+2. Create \`projects/[name]/\` with a copy of the matching \`CONTEXT.md\` from \`_system/templates/\`, plus an assets folder and an output folder
+3. Fill in that copy from what the owner said: the goal, the description, and what done looks like
+4. Add a row to \`PROJECT-REGISTRY.md\`
 5. Report what was created
 
 ---
 
-## Naming Conventions
+## Naming conventions
 
 | Content Type | Pattern | Example |
 |-------------|---------|---------|
-| Project folders | \`[slug]/\` | \`q2-newsletter-campaign/\` |
-| Deliverables | \`[slug]-v[n].[ext]\` | \`onboarding-sop-v2.docx\` |
-| SOP drafts (in \`projects/\`) | \`sop-[process].md\` | \`sop-client-onboarding.md\` |
-| Newsletters | \`[YYYY-MM-DD]-[slug].md\` | \`2026-03-10-launch-week.md\` |
-| Social posts | \`[platform]-[slug].md\` | \`linkedin-launch-announce.md\` |
+| Project folders | \`[name]/\` | q2-newsletter-campaign/ |
+| Deliverables | \`[name]-v[n].[ext]\` | onboarding-guide-v2.docx |
+| Process drafts (in \`projects/\`) | \`sop-[process].md\` | sop-client-onboarding.md |
+| Newsletters | \`[YYYY-MM-DD]-[name].md\` | 2026-03-10-launch-week.md |
+| Social posts | \`[platform]-[name].md\` | linkedin-launch-announce.md |
 
 **Statuses:** \`draft\` → \`review\` → \`final\`
 
 ---
 
-## Token Rules
+## Load only what the task needs
 
-**Each workspace is siloed.** Don't load everything.
+Each folder stands on its own. Reading less keeps answers fast, keeps the cost down and keeps one area's details out of another's work.
 
-- Writing copy? → Load \`company/voice-brand.md\`. Skip everything else.
-- Department task? → Load that department's CONTEXT.md. Skip other departments.
-- Infrastructure work? → Load \`_system/infra/\`. Skip company docs.
+Start at \`CONTEXT.md\`. It names the folder for the task, and that folder's own CONTEXT.md names the files to open. Two rules hold everywhere:
 
-The CONTEXT.md files tell you what to load per task. Trust them.
-
+- Anything a customer will read uses \`company/voice-brand.md\`.
+- Anything about a product or service also uses \`company/products.md\`.
+${infra ? '- Hosting or server work uses `_system/infra/`.\n' : ''}
 ---
 ${infraSection}
-## Update Protocol
+## Update protocol
 
-The workspace is **self-updating and self-generating**. When given unstructured input (voice notes, brain dumps, scattered thoughts):
+The workspace keeps itself current. When given unstructured input (voice notes, brain dumps, scattered thoughts):
 
-### Routing Table
+### Routing table
 
 | Information Type | Update These Files |
 |-----------------|-------------------|
 | Brand voice, tone, audience, messaging | \`company/voice-brand.md\` |
 | Product description, features, positioning | \`company/products.md\` |
 | How a department functions | \`departments/[dept]/CONTEXT.md\` |
-| A new SOP for the team | Draft it in \`projects/\` for the owner to move into the team's SOP library (e.g. Google Docs), then list its location in \`company/sop-sources.md\` |
+| A new written process for the team | Draft it in \`projects/\` for the owner to move into the team's process library, then list its location in \`company/sop-sources.md\` |
 | New product or major tool | \`company/products.md\` + \`products/[name]/CONTEXT.md\` |
-| Infrastructure or tech changes | \`_system/infra/\` files |
-| New project need | Trigger New Project flow (see above) |
+| A new area of the business | \`departments/[name]/CONTEXT.md\`, plus a row in \`CONTEXT.md\` |
+${infra ? '| Hosting, server or tech changes | `_system/infra/` files |\n' : ''}| New project need | Start the New project flow (see above) |
 
 ### Steps
-1. **Parse** — extract key facts, discard filler words
-2. **Route** — identify which file(s) this belongs in
-3. **Edit surgically** — fill \`[TBD]\` placeholders, never erase existing content
-4. **Propagate** — if update affects other files, update those too
-5. **Report** — tell the user what changed and where (no need to ask first)
+1. **Parse:** extract the key facts, discard filler words
+2. **Route:** identify which file or files this belongs in
+3. **Edit only what changed:** fill \`[TBD]\` placeholders and keep everything already written
+4. **Propagate:** if the update affects other files, update those too
+5. **Report:** tell the owner what changed and where (no need to ask first)
 `;
 }
 
 // ─── CONTEXT.md (root task router) ───────────────────────────────────────────
 
 export function generateContextMd(config) {
-  const { company, departments } = config;
+  const { company, departments, products } = config;
+  const infra = hasInfra(config);
+  const productRows = products.map(p =>
+    `\n| ${p.name} product work | \`products/${p.slug}/CONTEXT.md\` | What that file names for the task |`
+  ).join('');
+  const teamRow = config.team && config.team.style !== 'none'
+    ? '\n| Anything about the team: meetings, priorities, numbers, roles, reports | `team/CONTEXT.md` | Only what it names |'
+    : '';
   const deptRows = departments.map(d =>
-    `| ${toTitle(d)} work | \`departments/${d}/CONTEXT.md\` | \`company/voice-brand.md\` (if writing) |`
+    `| ${toTitle(d)} work | \`departments/${d}/CONTEXT.md\` | What that file names for the task |`
   ).join('\n');
 
-  return `# ${company.name} — Task Router
+  return `# ${company.name}: Where Each Task Goes
 
-Read this at the start of every session to find the right workspace.
+Read this at the start of every session to find the right folder for the task.
 
 ---
 
-## Task → Workspace
+## Task → workspace
 
 | Task | Load | Also Load |
 |------|------|-----------|
-| Unstructured voice/text input | Stay here — run Update Protocol | Nothing |
-| New project scaffolding | Stay here — run New Project flow | \`_system/templates/\` |
-| Company voice / brand | \`company/CONTEXT.md\` | \`company/voice-brand.md\` |
+| Unstructured voice or text input | Stay here and run the Update protocol in \`AGENTS.md\` | Nothing |
+| New project | Stay here and run the New project flow in \`AGENTS.md\` | \`_system/templates/\` |
+| Company voice or brand | \`company/CONTEXT.md\` | \`company/voice-brand.md\` |
 | Product info | \`company/CONTEXT.md\` | \`company/products.md\` |
-${deptRows}
-| Infrastructure / deployment | \`_system/CONTEXT.md\` | Relevant \`_system/infra/\` file |
-
+${deptRows}${productRows}${teamRow}
+| Workspace checkup | \`_system/checkup.md\` | Nothing |
+${infra ? '| Hosting, servers or deployment | `_system/CONTEXT.md` | The relevant `_system/infra/` file |\n' : ''}
 ---
 
-## Cross-Workspace Flow (One-Way)
+## Which way knowledge flows
 
 \`\`\`
 company/ (brand + products)
     ↓
-departments/ (tactics + operations)
+departments/ (the work of each area)
     ↓
-products/ (build + ship)
-    ↓
-_system/infra/ (deploy)
+products/ (what you sell)${infra ? '\n    ↓\n_system/infra/ (host + deploy)' : ''}
 \`\`\`
 
-Context flows downstream only. A department agent never needs to know about infrastructure.
+Each level reads from the ones above it. A department reads the company files it needs, and the company files stay free of department detail.
 
 ---
 
-## What NOT to Load
+## Keep it light
 
-- Don't load all department CONTEXT.md files at once — pick the one relevant to the task
-- Don't load \`_system/infra/\` unless doing deployment work
-- Don't load \`company/voice-brand.md\` unless writing copy
-`;
+- Open one department's CONTEXT.md: the one the task belongs to
+- Open \`company/voice-brand.md\` only when writing
+${infra ? '- Open `_system/infra/` only for hosting or deployment work\n' : ''}`;
 }
 
 // ─── PROJECT-REGISTRY.md ──────────────────────────────────────────────────────
@@ -224,10 +264,10 @@ Context flows downstream only. A department agent never needs to know about infr
 export function generateProjectRegistry(config) {
   return `# Project Registry
 
-Index of all time-bounded projects. Rows are auto-appended during project creation.
+Index of every project. A row is added when a project is created, and its status is updated when it ends.
 
-| Slug | Type | Department | Status | Path | Created | Notes |
-|------|------|-----------|--------|------|---------|-------|
+| Project | Type | Department | Status | Path | Created | Notes |
+|---------|------|-----------|--------|------|---------|-------|
 `;
 }
 
@@ -236,28 +276,27 @@ Index of all time-bounded projects. Rows are auto-appended during project creati
 export function generateCompanyContextMd(config) {
   return `# Company Knowledge
 
-## When to Load What
+## When to load what
 
 | Task | Load | Skip |
 |------|------|------|
-| Writing any copy or messaging | \`voice-brand.md\` | \`products.md\`, SOPs |
-| Referencing products / services | \`products.md\` | \`voice-brand.md\` |
-| Writing about a business process | The team's SOP for it (location in \`sop-sources.md\`) | Everything else |
-| Both copy + product context | Both | SOPs |
+| Writing copy or messaging | \`voice-brand.md\`, plus \`products.md\` when it mentions a product or service | Written processes |
+| Answering a question about products or services | \`products.md\` | \`voice-brand.md\` |
+| Writing about a business process | The team's written process for it (location in \`sop-sources.md\`) | Everything else |
 
 ---
 
-## Folder Contents
+## Folder contents
 
-- \`voice-brand.md\` — Tone, personality, messaging rules, audience profiles
-- \`products.md\` — Product catalog, descriptions, positioning
-- \`sop-sources.md\` — Where the team's SOPs live (e.g. Google Docs). Read them there; never edit them unless asked
+- \`voice-brand.md\`: Tone, personality, messaging rules, audience profiles
+- \`products.md\`: Product catalog, descriptions, positioning
+- \`sop-sources.md\`: where the team's written processes (SOPs) live. Read them there; edit them only when asked
 
 ---
 
-## SOP Draft Naming
+## SOP draft naming
 
-When drafting a new SOP for the team (in \`projects/\`): \`sop-[process].md\`, e.g. \`sop-client-onboarding.md\`. The owner moves it into the team's SOP library and lists it in \`sop-sources.md\`.
+When drafting a new written process for the team (in \`projects/\`): \`sop-[process].md\`, for example sop-client-onboarding.md. The owner moves it into the team's process library and lists it in \`sop-sources.md\`.
 `;
 }
 
@@ -265,37 +304,37 @@ When drafting a new SOP for the team (in \`projects/\`): \`sop-[process].md\`, e
 
 export function generateVoiceBrand(config) {
   const { company } = config;
-  return `# ${company.name} — Brand Voice & Messaging
+  return `# ${company.name}: Brand Voice & Messaging
 
-**Last updated:** ${company.date}
+**Last updated:** ${today()}
 
 ---
 
-## Company Overview
+## Company overview
 
 **What we do:** ${company.description}
 ${company.tagline ? `**Tagline:** ${company.tagline}` : '**Tagline:** [TBD]'}
-**Industry:** ${company.industry}
+**Industry:** ${company.industry || '[TBD]'}
 **Website:** ${company.website || '[TBD]'}
 
 ---
 
-## Brand Voice
+## Brand voice
 
-**Tone:** [TBD — e.g., professional but approachable, confident, direct]
+**Tone:** [TBD: for example professional but approachable, confident, direct]
 
 **Personality traits:**
 - [TBD]
 - [TBD]
 - [TBD]
 
-**We sound like:** [TBD — describe the voice in 1 sentence]
+**We sound like:** [TBD: describe the voice in 1 sentence]
 
-**We never sound:** [TBD — what to avoid]
+**We never sound:** [TBD: what to avoid]
 
 ---
 
-## Messaging Rules
+## Messaging rules
 
 **Core value proposition:** [TBD]
 
@@ -309,25 +348,24 @@ ${company.tagline ? `**Tagline:** ${company.tagline}` : '**Tagline:** [TBD]'}
 
 ---
 
-## Audience Profiles
+## Audience profiles
 
-### Primary Audience
+### Primary audience
 - **Who:** [TBD]
 - **Pain point:** [TBD]
 - **What they want:** [TBD]
 - **How we talk to them:** [TBD]
 
-### Secondary Audience
+### Secondary audience
 - **Who:** [TBD]
 - **Pain point:** [TBD]
 
 ---
 
-## Channel-Specific Notes
+## Channel-specific notes
 
 | Channel | Tone Adjustment | Format |
 |---------|----------------|--------|
-| LinkedIn | [TBD] | [TBD] |
 | Email | [TBD] | [TBD] |
 | Website | [TBD] | [TBD] |
 | Proposals | [TBD] | [TBD] |
@@ -343,9 +381,9 @@ export function generateProductsMd(config) {
     ? products.map(p => `
 ## ${p.name}
 
-**Slug:** \`${p.slug}\`
+**Folder:** \`products/${p.slug}/\`
 **Description:** ${p.description || '[TBD]'}
-**Status:** [TBD — e.g., active, in development, sunsetting]
+**Status:** [TBD: for example active, in development, sunsetting]
 **Target customer:** [TBD]
 **Key differentiator:** [TBD]
 **Pricing:** [TBD]
@@ -353,7 +391,7 @@ export function generateProductsMd(config) {
     : `
 ## [Product Name]
 
-**Slug:** \`[slug]\`
+**Folder:** \`products/[name]/\`
 **Description:** [TBD]
 **Status:** [TBD]
 **Target customer:** [TBD]
@@ -361,9 +399,9 @@ export function generateProductsMd(config) {
 **Pricing:** [TBD]
 `;
 
-  return `# ${company.name} — Products & Services
+  return `# ${company.name}: Products & Services
 
-**Last updated:** ${company.date}
+**Last updated:** ${today()}
 
 ---
 ${productSections}
@@ -375,110 +413,110 @@ ${productSections}
 const DEPT_DETAILS = {
   marketing: {
     tasks: [
-      ['Write copy or campaign content', '`company/voice-brand.md`', 'All other docs'],
-      ['Research trends or competitors', 'None — use Web Search', 'Company docs'],
-      ['Create social posts', '`company/voice-brand.md`', 'Dept docs'],
-      ['Build a campaign strategy', '`company/products.md`, `voice-brand.md`', 'Infra docs'],
+      ['Write copy or campaign content', '`company/voice-brand.md`, plus `company/products.md` when it is about a product', 'Everything else'],
+      ['Research trends or competitors', 'None. Use web search', '`company/`'],
+      ['Create social posts', '`company/voice-brand.md`, plus `company/products.md` when the post is about a product', 'Everything else'],
+      ['Build a campaign plan', '`company/products.md`, `company/voice-brand.md`', 'Everything else'],
     ],
     tools: [
-      ['Web Search MCP', 'Research, trend analysis, competitor intel'],
-      ['`/docx`', 'Written deliverables, campaign briefs'],
-      ['`/pptx`', 'Presentations and pitch decks'],
+      ['Web search', 'Research, trends, what competitors are doing'],
+      ['Documents', 'Written deliverables, campaign briefs'],
+      ['Slides', 'Presentations and pitch decks'],
     ],
     goal: 'Generate awareness and qualified leads.',
   },
   sales: {
     tasks: [
-      ['Write outreach or follow-up copy', '`company/voice-brand.md`', 'Infra docs'],
-      ['Build a sales process or playbook', '`company/products.md`', 'Dept docs'],
-      ['Research a prospect', 'None — use Web Search', 'All docs'],
-      ['Create a proposal', '`company/products.md`, `voice-brand.md`', 'Infra docs'],
+      ['Write outreach or follow-up copy', '`company/voice-brand.md`, `company/products.md`', 'Everything else'],
+      ['Build a sales process or playbook', '`company/products.md`', 'Everything else'],
+      ['Research a prospect', 'None. Use web search', 'Everything else'],
+      ['Create a proposal', '`company/products.md`, `company/voice-brand.md`', 'Everything else'],
     ],
     tools: [
-      ['Web Search MCP', 'Prospect research, company intel'],
-      ['`/docx`', 'Proposals, follow-up documents'],
+      ['Web search', 'Prospect and company research'],
+      ['Documents', 'Proposals, follow-up documents'],
     ],
-    goal: 'Convert prospects into clients.',
+    goal: 'Turn interested people into customers.',
   },
   operations: {
     tasks: [
-      ['Design a client workflow', '1-2 relevant team SOPs (see `company/sop-sources.md`)', 'Marketing/sales docs'],
-      ['Write an SOP', '1-2 relevant team SOPs (see `company/sop-sources.md`)', 'All other docs'],
-      ['Prepare a client deliverable', 'None', 'All docs'],
-      ['Review / revise an SOP (only when asked)', 'The specific team SOP being revised', 'All other docs'],
+      ['Design a workflow', 'One or two related written processes (see `company/sop-sources.md`)', 'Marketing and sales docs'],
+      ['Write a process (SOP)', 'One or two related written processes (see `company/sop-sources.md`)', 'Everything else'],
+      ['Prepare a deliverable', 'The files the task names', 'Everything else'],
+      ['Review or revise a process (only when asked)', 'The process being revised', 'Everything else'],
     ],
     tools: [
-      ['`/docx`', 'Formatted SOPs and process docs'],
-      ['`/pdf`', 'Final client deliveries'],
+      ['Documents', 'Formatted process docs'],
+      ['PDFs', 'Final versions to send out'],
     ],
     goal: 'Design and document efficient processes.',
   },
   networking: {
     tasks: [
-      ['Find networking events', 'None — use Web Search', 'All docs'],
-      ['Write outreach messages', '`company/voice-brand.md`', 'Infra docs'],
-      ['Build a BD strategy', '`company/products.md`, `voice-brand.md`', 'Dept docs'],
+      ['Find networking events', 'None. Use web search', 'Everything else'],
+      ['Write outreach messages', '`company/voice-brand.md`', 'Everything else'],
+      ['Build a partnership plan', '`company/products.md`, `company/voice-brand.md`', 'Everything else'],
     ],
     tools: [
-      ['Web Search MCP', 'Event discovery, contact research'],
-      ['`/docx`', 'Outreach templates, BD plans'],
+      ['Web search', 'Finding events, researching contacts'],
+      ['Documents', 'Outreach templates, partnership plans'],
     ],
     goal: 'Build strategic relationships and partnerships.',
   },
   hr: {
     tasks: [
-      ['Write a job posting', '`company/voice-brand.md`', 'Infra docs'],
-      ['Build a recruiting process', 'Team SOPs (see `company/sop-sources.md`)', 'All other docs'],
-      ['Draft an HR policy', '1-2 relevant SOPs', 'All other docs'],
+      ['Write a job posting', '`company/voice-brand.md`', 'Everything else'],
+      ['Build a recruiting process', 'Related written processes (see `company/sop-sources.md`)', 'Everything else'],
+      ['Draft a people policy', 'One or two related written processes (see `company/sop-sources.md`)', 'Everything else'],
     ],
     tools: [
-      ['`/docx`', 'Job descriptions, HR docs'],
+      ['Documents', 'Job descriptions, people policies'],
     ],
     goal: 'Attract, hire, and retain great people.',
   },
   finance: {
     tasks: [
-      ['Build a financial model', 'None', 'All docs'],
-      ['Write financial copy', '`company/voice-brand.md`', 'Infra docs'],
-      ['Create a report', 'None', 'All docs'],
+      ['Build a forecast or a budget', 'The figures the owner gives you or points to, and `company/products.md` for prices', 'Everything else'],
+      ['Create a monthly report', 'The last report in `output/`, and the source the owner names for this month\'s figures', 'Everything else'],
+      ['Write to a customer or a lender about money', '`company/voice-brand.md`', 'Everything else'],
     ],
     tools: [
-      ['`/docx`', 'Financial reports, summaries'],
+      ['Spreadsheets', 'Forecasts, budgets, models'],
+      ['Documents', 'Financial reports, summaries'],
     ],
     goal: 'Maintain financial clarity and health.',
   },
   'customer-success': {
     tasks: [
-      ['Write client-facing communication', '`company/voice-brand.md`', 'Infra docs'],
-      ['Document a client process', 'Team SOPs (see `company/sop-sources.md`)', 'All other docs'],
-      ['Build an onboarding flow', '`company/products.md`, `voice-brand.md`', 'Dept docs'],
+      ['Write to a customer', '`company/voice-brand.md`, plus `company/products.md` when it is about what they bought', 'Everything else'],
+      ['Document a customer process', 'Related written processes (see `company/sop-sources.md`)', 'Everything else'],
+      ['Build an onboarding flow', '`company/products.md`, `company/voice-brand.md`', 'Everything else'],
     ],
     tools: [
-      ['`/docx`', 'Onboarding docs, client guides'],
+      ['Documents', 'Onboarding docs, customer guides'],
     ],
-    goal: 'Ensure clients succeed and stay.',
+    goal: 'Make sure customers get the result they bought and stay.',
   },
   product: {
     tasks: [
-      ['Define product requirements', '`company/products.md`', 'Infra docs'],
-      ['Write product copy', '`company/voice-brand.md`, `products.md`', 'Dept docs'],
-      ['Plan a feature', '`company/products.md`', 'All other docs'],
+      ['Define what a product needs to do', '`company/products.md`', 'Everything else'],
+      ['Write product copy', '`company/voice-brand.md`, `company/products.md`', 'Everything else'],
+      ['Plan a feature', '`company/products.md`, and that product\'s `products/[name]/CONTEXT.md`', 'Everything else'],
     ],
     tools: [
-      ['Web Search MCP', 'Competitive research, user research'],
-      ['`/docx`', 'PRDs, feature specs'],
+      ['Web search', 'Competitor and customer research'],
+      ['Documents', 'Requirement docs, feature plans'],
     ],
     goal: 'Define and evolve the product.',
   },
   engineering: {
     tasks: [
-      ['Build a feature', 'Relevant `products/[name]/CONTEXT.md`', 'Company/dept docs'],
-      ['Deploy an app', '`_system/infra/vps.md`', 'Company docs'],
-      ['Review code or architecture', 'Relevant product CONTEXT.md', 'All other docs'],
+      ['Build a feature', 'That product\'s `products/[name]/CONTEXT.md`', '`company/` and other departments'],
+      ['Release an app', 'That product\'s `products/[name]/CONTEXT.md`. Its resources table says where it runs', '`company/`'],
+      ['Review code or architecture', 'That product\'s `products/[name]/CONTEXT.md`', 'Everything else'],
     ],
     tools: [
-      ['Web Search MCP', 'Library docs, API references'],
-      ['`_system/infra/vps.md`', 'VPS deployment pattern'],
+      ['Web search', 'Library docs, API references'],
     ],
     goal: 'Build and maintain reliable software.',
   },
@@ -487,33 +525,37 @@ const DEPT_DETAILS = {
 function getDefaultDeptDetails(dept) {
   return {
     tasks: [
-      ['Main task', 'Relevant files only', 'All other docs'],
-      ['Writing deliverables', '`company/voice-brand.md`', 'Infra docs'],
+      ['Day-to-day work in this area', 'The files in this folder that the task names', 'Everything else'],
+      ['Writing anything a customer will read', '`company/voice-brand.md`, plus `company/products.md` when it is about a product', 'Everything else'],
     ],
     tools: [
-      ['`/docx`', 'Written deliverables'],
-      ['Web Search MCP', 'Research'],
+      ['Documents', 'Written deliverables'],
+      ['Web search', 'Research'],
     ],
-    goal: `[TBD — define the goal for ${toTitle(dept)}]`,
+    goal: `[TBD: define the goal for ${toTitle(dept)}]`,
   };
 }
 
 export function generateDeptContextMd(dept, config) {
-  const details = DEPT_DETAILS[dept] || getDefaultDeptDetails(dept);
-  const taskRows = details.tasks.map(([task, load, skip]) =>
+  const details = Object.hasOwn(DEPT_DETAILS, dept) ? DEPT_DETAILS[dept] : getDefaultDeptDetails(dept);
+  const infra = hasInfra(config);
+  const tasks = infra && dept === 'engineering'
+    ? [...details.tasks, ['Work on hosting or a server', 'The relevant file in `_system/infra/`', '`company/`']]
+    : details.tasks;
+  const taskRows = tasks.map(([task, load, skip]) =>
     `| ${task} | ${load} | ${skip} |`
   ).join('\n');
   const toolRows = details.tools.map(([tool, purpose]) =>
     `| ${tool} | ${purpose} |`
   ).join('\n');
 
-  return `# ${toTitle(dept)} — Department Workspace
+  return `# ${toTitle(dept)}: Department Workspace
 
 **Goal:** ${details.goal}
 
 ---
 
-## Task → Load
+## Task → load
 
 | Task | Load These | Skip These |
 |------|-----------|-----------|
@@ -521,114 +563,115 @@ ${taskRows}
 
 ---
 
-## Folder Structure
+## Folder structure
 
-- \`brief.md\` — Project briefs and intake
-- \`assets/\` — Research, source materials, raw inputs
-- \`output/\` — Finished deliverables (\`[slug]-v[n].[ext]\`)
+- \`assets/\`: Research, source materials, raw inputs
+- \`output/\`: Finished deliverables (\`[name]-v[n].[ext]\`)
 
 ---
 
-## Skills & Tools
+## Tools & outputs
 
-| Tool | Purpose |
+| What | Use it for |
 |------|---------|
 ${toolRows}
 
 ---
 
-## What NOT to Do
+## Keep it light
 
-- Don't load other departments' CONTEXT.md files
-- Don't load \`_system/infra/\` unless this task involves deployment
-- Don't load all of \`company/\` — pick only what's listed above
-`;
+- Work from this department's files. Each other department has its own CONTEXT.md
+- From \`company/\`, open the files the table above names for the task
+${infra ? '- Open `_system/infra/` only when the task involves hosting or a server\n' : ''}`;
 }
 
 // ─── products/[slug]/CONTEXT.md ───────────────────────────────────────────────
 
 export function generateProductContextMd(product, config) {
-  return `# ${product.name} — Product Workspace
+  const infra = hasInfra(config);
+  return `# ${product.name}: Product Workspace
 
 **Description:** ${product.description || '[TBD]'}
-**Status:** [TBD — planning / active / launched]
+**Status:** [TBD: planning / active / launched]
 
 ---
 
-## External Resources
+## Resources
+
+Fill in the rows that fit this product and delete the rest.
 
 | Resource | Details |
 |----------|---------|
-| Git repo | [URL — add when created] |
-| Database / backend | [ID — add when created] |
-| Deployment | [domain — add when deployed] |
-| Tech stack | [TBD — define in specs] |
+| Where customers buy it (page, listing or contact) | [TBD] |
+| How it is delivered | [TBD] |
+| Price and offers | See \`company/products.md\` |
+| Where it is made or kept (a supplier, a shared folder, a code repository) | [TBD] |
 
 ---
 
-## Task → Load
+## Task → load
 
 | Task | Load These | Skip These |
 |------|-----------|-----------|
-| Planning / brief | \`company/products.md\` | Infra docs, \`specs/\` |
-| Technical specs | \`_system/infra/vps.md\` (if VPS deploy) | Company docs |
-| Active development | \`specs/\` (this product) | Company docs |
-| Deployment | \`_system/infra/vps.md\` | All other docs |
-| Writing product copy | \`company/voice-brand.md\`, \`company/products.md\` | \`specs/\` |
+| Planning what to offer or build next | \`company/products.md\`, and the newest plan in \`specs/\` | Everything else |
+| Writing about this product | \`company/voice-brand.md\`, \`company/products.md\` | \`specs/\` |
+| Delivering or supporting it | The team's written process for it (see \`company/sop-sources.md\`) | \`specs/\` |
+| Making or changing it | \`specs/\` | \`company/\` |
+${infra ? '| Putting it on a server | The relevant `_system/infra/` file | Everything else |\n' : ''}
+---
+
+## Folder structure
+
+- \`specs/\`: the plans, one file per feature or part (\`[feature]-spec.md\`). Each opens with what it is for and why
+- \`assets/\`: reference materials, designs, source files
+- \`output/\`: finished pieces and release notes
 
 ---
 
-## Folder Structure
+## How work moves
 
-- \`brief.md\` — What to build and why
-- \`specs/\` — Technical specs, DB schema, API design (\`[feature]-spec.md\`)
-- \`assets/\` — Design mockups, reference materials
-- \`output/\` — Build artifacts, deployment notes
-
----
-
-## Build Pipeline
-
-1. Brief → \`brief.md\`
-2. Specs → \`specs/[feature]-spec.md\`
-3. Build → Git repo (code lives outside this folder)
-4. Deploy → follow \`_system/infra/vps.md\` pattern
-5. Document → update **External Resources** table above
+1. Decide: start a file in \`specs/\` with the what and the why
+2. Plan: add the details to that file
+3. Make it. Software code lives in its own repository, outside this folder
+4. Release it${infra ? '. Anything hosted follows the steps in `_system/infra/`' : ''}
+5. Record: update the **Resources** table above
 `;
 }
 
 // ─── _system/CONTEXT.md ───────────────────────────────────────────────────────
 
 export function generateSystemContextMd(config) {
+  const infra = hasInfra(config);
   const infraFiles = [];
-  if (config.infra.hasVps) infraFiles.push('| Deploy or update a VPS app | `infra/vps.md` | All other docs |');
+  if (config.infra.hasVps) infraFiles.push('| Deploy or update a VPS app | `infra/vps.md` | Everything else |');
   if (config.infra.hasLocalServer) {
-    infraFiles.push(`| ${config.infra.localServerName} tasks | \`infra/${localServerFile(config)}\` | All other docs |`);
+    infraFiles.push(`| ${config.infra.localServerName} tasks | \`infra/${localServerFile(config)}\` | Everything else |`);
   }
-  if (!infraFiles.length) infraFiles.push('| Infrastructure tasks | Relevant `infra/` file | All other docs |');
+  const infraRows = infraFiles.length ? `${infraFiles.join('\n')}\n` : '';
 
-  return `# System — Infrastructure & Templates
+  return `# System: ${infra ? 'Templates, Checkup and Hosting Notes' : 'Templates and Checkup'}
 
-## When to Load
+## When to load
 
 | Task | Load These | Skip |
 |------|-----------|------|
-${infraFiles.join('\n')}
-| Use a project template | \`templates/[type]/CONTEXT.md\` | All other docs |
-
+| Use a project template | \`templates/[type]/CONTEXT.md\` | Everything else |
+| Run a workspace checkup | \`checkup.md\` | Everything else |
+${infraRows}
 ---
 
-## Folder Contents
+## Folder contents
 
-- \`infra/\` — Infrastructure reference docs (VPS, local servers)
-- \`templates/\` — Project type templates (biz-initiative, va-workflow, product-build)
-
+- \`checkup.md\`: how to check that this workspace is healthy, and how to put that on a timer
+- \`ownerfold.json\`: what was installed here (read by the \`ownerfold\` command)
+- \`templates/\`: project type templates (biz-initiative, process, product-build)
+${infra ? '- `infra/`: notes on where things are hosted (servers, always-on machines)\n' : ''}
 ---
 
-## What NOT to Do
+## Keep it light
 
-- Don't load \`_system/\` for anything except infrastructure or template work
-- Don't load company or department docs from here
+- Open \`_system/\` for ${infra ? 'hosting, template or checkup' : 'template or checkup'} work
+- Company and department docs stay closed while you work here
 `;
 }
 
@@ -636,57 +679,51 @@ ${infraFiles.join('\n')}
 
 export function generateVpsMd(config) {
   const { infra } = config;
-  return `# VPS — Infrastructure Reference
+  return `# VPS: Infrastructure Reference
 
 **Host**: \`${infra.vpsHost || 'TBD'}\`
 **SSH alias**: \`${infra.vpsSshAlias || 'TBD'}\` (config: \`~/.ssh/config\`)
 
 ---
 
-## Deployed Applications
+## Deployed applications
 
 | App | Domain | Internal Port | Stack | Directory |
 |-----|--------|--------------|-------|-----------|
-| (none yet — add as apps are deployed) | | | | |
+| (none yet: add as apps are deployed) | | | | |
 
 ---
 
-## Deployment Pattern (All New Apps Follow This)
+## A starting deployment pattern
+
+An example for a Docker app behind Nginx. Replace it with the way this server is really set up, so the next deployment follows what is written here.
 
 \`\`\`bash
-# 1. Create app directory
-mkdir ~/docker/[app-name] && cd ~/docker/[app-name]
+# 1. Create the app folder
+mkdir -p ~/docker/[app-name] && cd ~/docker/[app-name]
 
-# 2. Add: docker-compose.yml, Dockerfile, .env
+# 2. Add docker-compose.yml, Dockerfile and .env
 
-# 3. Start containers
+# 3. Start the containers
 docker compose up -d
 
-# 4. Add Nginx config
-sudo nano /etc/nginx/sites-enabled/[subdomain.yourdomain.com]
+# 4. Save the Nginx config from the template below, then turn it on
+sudo nano /etc/nginx/sites-available/[subdomain.yourdomain.com]
+sudo ln -s /etc/nginx/sites-available/[subdomain.yourdomain.com] /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 
-# 5. SSL certificate
+# 5. Get the certificate. Certbot adds the HTTPS settings to the config for you
 sudo certbot --nginx -d [subdomain.yourdomain.com]
 \`\`\`
 
 ---
 
-## Nginx Config Template
+## Nginx config template
 
 \`\`\`nginx
 server {
     listen 80;
     server_name [subdomain.yourdomain.com];
-    return 301 https://\$server_name\$request_uri;
-}
-
-server {
-    listen 443 ssl http2;
-    server_name [subdomain.yourdomain.com];
-
-    ssl_certificate /etc/letsencrypt/live/[subdomain.yourdomain.com]/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/[subdomain.yourdomain.com]/privkey.pem;
 
     location / {
         proxy_pass http://127.0.0.1:[PORT];
@@ -701,15 +738,15 @@ server {
 
 ---
 
-## Running Services
+## Running services
 
-nginx, docker, containerd, cron, ssh — all managed by systemd.
+[TBD: list what runs on this server, for example the web server and each app's containers]
 
 ---
 
-## Known Issues
+## Known issues
 
-- (none yet — document as discovered)
+- (none yet: document as discovered)
 `;
 }
 
@@ -717,37 +754,31 @@ nginx, docker, containerd, cron, ssh — all managed by systemd.
 
 export function generateLocalServerMd(config) {
   const name = config.infra.localServerName || 'Local Server';
-  return `# ${name} — Infrastructure Reference
+  return `# ${name}: Infrastructure Reference
 
-**Role**: Always-on local machine for automation and development.
-**Status**: Powered on continuously.
-
----
-
-## Capabilities
-
-- [TBD — document what this machine does]
+**Role:** [TBD: what this machine is for, for example scheduled jobs or local development]
+**Always on:** [TBD: yes or no]
 
 ---
 
-## Automation Use Cases
+## What runs here
 
-| Use Case | Trigger | Notes |
-|----------|---------|-------|
+| What | When it runs | Notes |
+|------|--------------|-------|
 | [TBD] | [TBD] | |
 
 ---
 
-## Development
+## Good to know
 
-Can serve as a development environment for work that doesn't need public hosting.
+- [TBD: how to reach it and who looks after it]
 `;
 }
 
 // ─── _system/templates/biz-initiative/CONTEXT.md ────────────────────────────
 
 export function generateBizInitiativeTemplateMd() {
-  return `# [PROJECT-NAME] — Business Initiative
+  return `# [PROJECT-NAME]: Business Initiative
 
 **Type:** biz-initiative
 **Department:** [DEPARTMENT]
@@ -757,115 +788,98 @@ export function generateBizInitiativeTemplateMd() {
 
 ---
 
-## What This Project Is
+## What this project is
 
 [Full description from project creation prompt]
 
+**Done looks like:** [what will be true when this project is finished]
+
 ---
 
-## Task → Load
+## Task → load
 
 | Task | Load These | Skip These |
 |------|-----------|-----------|
-| Research / planning | None — use Web Search | Company docs unless writing copy |
-| Writing deliverables | \`company/voice-brand.md\` | All other docs |
-| Campaign assets | \`company/voice-brand.md\` | All other docs |
-| Final review | \`company/voice-brand.md\` | All other docs |
+| Research or planning | None. Use web search | \`company/\` unless writing copy |
+| Writing deliverables | \`company/voice-brand.md\`, plus \`company/products.md\` when it is about a product | Everything else |
+| Campaign assets | \`company/voice-brand.md\` | Everything else |
+| Final review | \`company/voice-brand.md\`, and the goal and done line above | Everything else |
 
 ---
 
-## Folder Structure
+## Folder structure
 
-- \`brief.md\` — Project brief, goals, and success criteria
-- \`assets/\` — Research, source materials, raw inputs
-- \`output/\` — Finished deliverables (naming: \`[slug]-v[n].[ext]\`)
+- \`assets/\`: Research, source materials, raw inputs
+- \`output/\`: Finished deliverables (naming: \`[name]-v[n].[ext]\`)
 
 ---
 
 ## Process
 
-1. Define goals → \`brief.md\`
-2. Research → \`assets/\`
-3. Create deliverables → working files or directly to \`output/\`
-4. Review against brief goals
-5. Finalize → \`output/[slug]-v[n].[ext]\`
-6. Mark complete → update **Status** above + \`PROJECT-REGISTRY.md\`
+1. Check the goal and the done line above and fill any gap with the owner
+2. Research: \`assets/\`
+3. Create deliverables: working files or directly to \`output/\`
+4. Review against the goal and the done line
+5. Finalize: \`output/[name]-v[n].[ext]\`
+6. Mark complete: update **Status** above + \`PROJECT-REGISTRY.md\`
 
----
-
-## Skills & Tools
-
-| Tool | When | Purpose |
-|------|------|---------|
-| Web Search MCP | Research phase | Trend data, event finding, competitor intel |
-| \`/docx\` | Written deliverables | Formatted Word docs for external use |
-| \`/pptx\` | Presentation deliverables | Slide decks |
 `;
 }
 
-// ─── _system/templates/va-workflow/CONTEXT.md ────────────────────────────────
+// ─── _system/templates/process/CONTEXT.md ────────────────────────────────────
 
-export function generateVaWorkflowTemplateMd() {
-  return `# [PROJECT-NAME] — VA Workflow
+export function generateProcessTemplateMd() {
+  return `# [PROJECT-NAME]: Process
 
-**Type:** va-workflow
-**Client:** [CLIENT-NAME]
+**Type:** process
+**For:** [who will follow this process: a team, a role, a customer]
 **Created:** [YYYY-MM-DD]
 **Status:** active
 **Goal:** [1-sentence goal]
 
 ---
 
-## What This Project Is
+## What this project is
 
 [Full description from project creation prompt]
 
 ---
 
-## Task → Load
+## Task → load
 
 | Task | Load These | Skip These |
 |------|-----------|-----------|
-| Design workflow | Team SOPs listed in \`company/sop-sources.md\` (1-2 for style reference) | All other docs |
-| Write SOP | Team SOPs listed in \`company/sop-sources.md\` (1-2 for style reference) | All other docs |
-| Client deliverable prep | None | All docs |
-| Review / revise | The specific SOP being revised | All other docs |
+| Design the workflow | One or two written processes listed in \`company/sop-sources.md\`, for style | Everything else |
+| Write the process | One or two written processes listed in \`company/sop-sources.md\`, for style | Everything else |
+| Prepare the final version | The draft in this folder | Everything else |
+| Review or revise | The process being revised | Everything else |
 
 ---
 
-## Folder Structure
+## Folder structure
 
-- \`brief.md\` — Client brief, scope, and requirements
-- \`assets/\` — Client inputs, existing processes, reference materials
-- \`output/\` — Finished SOPs and workflow docs (naming: \`sop-[process]-v[n].[ext]\`)
+- \`assets/\`: inputs, how it is done today, reference materials
+- \`output/\`: finished processes (naming: \`sop-[process]-v[n].[ext]\`)
 
 ---
 
 ## Process
 
-1. Capture client requirements → \`brief.md\`
-2. Gather inputs → \`assets/\`
-3. Draft SOP / workflow
-4. Review with client feedback
-5. Finalize → \`output/sop-[process]-v[n].[ext]\`
-6. If SOP is company-internal → owner moves it into the team's SOP library (e.g. Google Docs); list its location in \`company/sop-sources.md\`
-7. Mark complete → update **Status** above + \`PROJECT-REGISTRY.md\`
-
----
-
-## Skills & Tools
-
-| Tool | When | Purpose |
-|------|------|---------|
-| \`/docx\` | All SOPs | Formatted Word docs for client delivery |
-| \`/pdf\` | Final delivery | PDF version if client requests it |
+1. Check the goal and who it is for, above, and ask the owner what "done right" looks like
+2. Gather inputs in \`assets/\`
+3. Draft the process, one step per line, written for the person who will do it
+4. Review it with the person who does the work today
+5. Finalize in \`output/sop-[process]-v[n].[ext]\`
+6. The owner moves it into the team's process library; list its location in \`company/sop-sources.md\`
+7. Mark complete: update **Status** above and \`PROJECT-REGISTRY.md\`
 `;
 }
 
 // ─── _system/templates/product-build/CONTEXT.md ──────────────────────────────
 
-export function generateProductBuildTemplateMd() {
-  return `# [PROJECT-NAME] — Product Build
+export function generateProductBuildTemplateMd(config) {
+  const infra = hasInfra(config);
+  return `# [PROJECT-NAME]: Product Build
 
 **Type:** product-build
 **Product:** [PRODUCT-NAME]
@@ -875,75 +889,66 @@ export function generateProductBuildTemplateMd() {
 
 ---
 
-## What This Project Is
+## What this project is
 
 [Full description from project creation prompt]
 
 ---
 
-## External Resources
+## External resources
 
 | Resource | Details |
 |----------|---------|
-| Git repo | [URL — add when created] |
-| Database / backend | [ID — add when created] |
-| Deployment | [domain — add when deployed] |
-| Tech stack | [TBD — define in specs] |
+| Code repository | [URL: add when created] |
+| Database or backend | [add when created] |
+| Where it is hosted | [domain: add when deployed] |
+| Built with | [TBD: decide in specs] |
 
 ---
 
-## Task → Load
+## Task → load
 
 | Task | Load These | Skip These |
 |------|-----------|-----------|
-| Planning / brief | \`company/products.md\` | Infra docs, \`specs/\` |
-| Technical specs | \`_system/infra/vps.md\` (if VPS deploy) | Company docs |
-| Active development | \`specs/\` (this project) | Company docs |
-| Deployment | \`_system/infra/vps.md\` | All other docs |
-| Writing product copy | \`company/voice-brand.md\`, \`company/products.md\` | \`specs/\` |
+| Planning | \`company/products.md\` | \`specs/\` |
+${infra ? '| Technical specs | The hosting notes, when this workspace keeps them (the map in `AGENTS.md` says where) | `company/` |\n' : ''}| Active development | \`specs/\` (this project) | \`company/\` |
+${infra ? '| Release | The hosting notes, when this workspace keeps them | Everything else |\n' : ''}| Writing product copy | \`company/voice-brand.md\`, \`company/products.md\` | \`specs/\` |
 
 ---
 
-## Folder Structure
+## Folder structure
 
-- \`brief.md\` — What to build and why
-- \`specs/\` — Technical specs, DB schema, API design (naming: \`[feature]-spec.md\`)
-- \`assets/\` — Design mockups, reference materials
-- \`output/\` — Build artifacts, deployment notes
-
----
-
-## Build Pipeline
-
-1. Brief → \`brief.md\` (what + why)
-2. Specs → \`specs/[feature]-spec.md\` (tech decisions)
-3. Build → Git repo (code lives outside this folder)
-4. Deploy → follow \`_system/infra/vps.md\` pattern
-5. Document → update **External Resources** table above with live URLs
-6. Mark complete → update **Status** above + \`PROJECT-REGISTRY.md\`
+- \`specs/\`: technical specs, database design, API design (naming: \`[feature]-spec.md\`). Create the folder with the first spec
+- \`assets/\`: Design mockups, reference materials
+- \`output/\`: Build artifacts, deployment notes
 
 ---
 
-## Skills & Tools
+## Build pipeline
 
-| Tool | When | Purpose |
-|------|------|---------|
-| Web Search MCP | Specs phase | Library docs, best practices, API references |
-| \`_system/infra/vps.md\` | Deployment | VPS deployment pattern and commands |
+1. Brief: the goal and description above (what and why)
+2. Specs: \`specs/[feature]-spec.md\` (tech decisions)
+3. Build: the code lives in its own repository, outside this folder
+${infra ? '4. Release: follow the hosting notes when this workspace keeps them\n' : ''}${infra ? 5 : 4}. Document: update the **External resources** table above with live URLs
+${infra ? 6 : 5}. Mark complete: update **Status** above + \`PROJECT-REGISTRY.md\`
+
 `;
 }
 
 // ─── AGENTS.md pointers + SOP sources ───────────────────────────────────────
 
-/** Tools that look for their own file name (Claude, Gemini) get a one-line pointer to the one real map. */
+/** Tools that look for their own file name get a pointer to the one real map. */
 export const AGENTS_POINTER = 'Read AGENTS.md first. It is the map for this folder.\n';
 
-export function generateSopSources() {
-  return `# Where the Team's SOPs Live
+/** Claude Code imports a file named with @, so the map is loaded without a second read. */
+export const CLAUDE_POINTER = `@AGENTS.md\n\n${AGENTS_POINTER}`;
 
-Your team's SOPs stay where your people already work (for example Google Docs in Google Drive), not in this folder.
-List each SOP folder or document below. The AI reads them there to learn how the business works, through a
-connector, a shared link or an exported copy you give it, and never edits them unless you ask.
+export function generateSopSources() {
+  return `# Where the Written Processes Live
+
+Your written processes (SOPs) stay where your people already work, for example a shared drive, and this page lists where.
+List each folder or document below. The AI reads them there to learn how the business works, through a
+connector, a shared link or an exported copy you give it, and edits them only when you ask.
 
 | SOP or folder | Location (link) |
 |---------------|-----------------|

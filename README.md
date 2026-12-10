@@ -1,285 +1,275 @@
 # ownerfold
 
-**Your AI forgets your business. ownerfold gives it a map it can't lose.**
-
-One command builds a plain-text workspace any AI that can read files can use: Claude, Codex, Gemini, Cursor, or whatever ships next month. Your business facts, routing and memory live in files you own.
-
-The AI tool is the part you rent. The folder is the part you keep.
-
-*Formerly `foldermind` (and before that `claude-code-ultimate-optimal-framework`). Same tool, new name.*
+**Your AI forgets your business. ownerfold gives it a map to read first, every time.**
 
 [![npm version](https://img.shields.io/npm/v/ownerfold.svg)](https://www.npmjs.com/package/ownerfold)
-[![downloads](https://img.shields.io/npm/dm/ownerfold.svg)](https://www.npmjs.com/package/ownerfold)
 [![node](https://img.shields.io/node/v/ownerfold.svg)](https://nodejs.org)
 [![license](https://img.shields.io/npm/l/ownerfold.svg)](./LICENSE)
 [![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-4c9)](#windows)
 
-```bash
-npx ownerfold
-```
+You explain your business to your AI. Next chat, it has forgotten, and you start from zero. It is like onboarding the same new employee every morning.
 
-That's the whole install. No global package, no config file to hand-write. Works on macOS, Linux and Windows.
+And when you ask for one small thing in one corner of the business, it reads everything it can find first. You pay for every word of that, and you wait for it.
 
-Prefer to install it once? Then the command is just `ownerfold`:
+## What that has been costing you
 
-```bash
-npm install -g ownerfold
-ownerfold --help
-```
+If you use AI for real work, some of this will sound familiar.
 
----
+- You keep a "context" document to paste in. Keeping it current is a chore, so it goes stale.
+- A long session fills up, the tool quietly shortens its own memory, and the AI loses track of what was finished. It redoes work. Or it tells you something is done that it never touched.
+- The instructions file you wrote for it kept growing. The AI follows it for ten minutes, then drifts.
+- It answers from the wrong project's files, or works in the wrong project for a whole session.
+- A week's allowance is gone in a few days. One request eats the limit. The bill climbs while the workload stays the same.
+- A new model or an app update lands, and the setup you spent months on stops working, because it lived inside one vendor's app.
+- You wanted help and got a second job, checking and correcting.
 
-## Not technical? Let your AI set it up
+Then there is the business itself.
 
-Open an AI tool that can work with files on your computer (for example Claude Code, Codex, Gemini CLI, or Cursor) and paste this:
+- The ideas live in your head, so every launch starts from scratch.
+- Nobody is sure who owns what, so it all comes back to you. Each new hire takes a small slice and you stay buried.
+- Meetings run long and decide nothing. The same problems come back month after month.
+- Priorities are set at the start of the quarter and nobody looks at them again until it ends. Whatever shows up next pulls everyone off course.
+- The numbers are stale or missing, so nobody can say whether it was a good week.
+- Everyone waits for your direction.
 
-```
-Set up an AI workspace for my business using ownerfold (https://www.npmjs.com/package/ownerfold).
+It does not stay at the office. It follows you home, into your sleep, your health and the evenings you meant to spend with your family. It is easy to look up after ten years of hard work and find you are barely closer to where you meant to go.
 
-1. Ask me which folder to use. Suggest a new, empty folder. Never use my home folder.
-2. Run: npx ownerfold@3 --example-config
-   Ask me, one question at a time and in plain English, for what it needs: my business name, what we do, our departments, and our products or services. Save my answers as ownerfold.json outside that folder.
-3. Preview first: npx ownerfold@3 --config ownerfold.json --dry-run --output <that folder>
-   Show me the list of files it will create. If it says any file would be overwritten, stop and ask me.
-4. Once I say yes, run: npx ownerfold@3 --config ownerfold.json --output <that folder>
-   Never add --yes or --force. If it refuses because files already exist, stop and ask me.
-5. Ask me where my team keeps its SOPs (for example Google Drive) and list them in company/sop-sources.md.
-6. Tell me in plain English what you created and what to do next.
-```
+That is the years behind you. Today it is the evening spent re-explaining and the hours spent checking work you meant to hand off. Leave it alone and next year is this year again, with more files to re-explain.
 
-Your team's SOPs stay where your people already work (for example Google Docs). ownerfold is the AI's workspace: it records where those SOPs live, and your AI reads them from there.
+## What changes
 
----
+One folder holds how your business works, in plain text files you own. Any AI tool that reads files opens it and knows where everything is. Tell it something once and it writes that down where the next task will find it. Ask for a sales email and it opens the sales folder, your brand voice and your product list, and leaves everything else closed. You pay for the files the task needs. Switch AI tools next year and the folder comes with you.
 
-## Why your AI keeps getting it wrong
+If you want more, an AI team works from that same folder. A chief of staff runs the week. A lead for each area does that area's work and keeps its numbers. Once a week you get one page: what moved, what is off, and the decisions that need you, each with a recommendation. You answer the list. They carry it out.
 
-You explain your business. It forgets. Next chat, you start from zero.
+Your evenings stop being the place where the follow-up happens. A business that keeps moving when you are not pushing it gives you back more than hours: you get to be where you are, at dinner or on a week away. And you get back the job you started the business to have, which is deciding where it goes.
 
-It reads the wrong files, misses the ones that matter, and burns tokens wading through everything else.
+## Start in about five minutes
 
-Your instruction file grew into a wall of text nobody reads.
-
-Then the tool updates, and the setup you finally got working stops working.
-
-Every one of those has the same cause: the AI has no map of your business.
-
-## What ownerfold does
-
-- **One map, any AI.** `AGENTS.md` is the map, the shared file name many AI agents look for. `CLAUDE.md` and `GEMINI.md` are one-line pointers to it for tools that look for their own name, so every tool lands in the same place.
-- **The AI reads only what the job needs.** A router sends each task to one folder and lists what to skip, so the workspace can grow without every task reading all of it.
-- **It remembers by writing things down.** Say "our brand voice is warm but direct" and it files that where every future task will find it.
-- **It survives tool changes.** It's plain text. Switch AI tools and point the new one at the same folder.
-- **Your SOPs stay where your team works.** ownerfold records where they live (for example Google Docs), and your AI reads them from there.
-
-It builds all of this from a few questions about your business.
-
----
-
-## Quick start
-
-Run it with `npx` (nothing to install first):
-
-```bash
-npx ownerfold                      # interactive setup, current folder
-npx ownerfold --output ./my-team   # ...or into a specific folder
-```
-
-Or with the global install:
-
-```bash
-ownerfold                      # interactive setup in the current folder
-ownerfold --output ./my-team   # ...or into a specific folder
-```
-
-The setup asks for:
-
-- Company name, description, tagline, website, and industry
-- Which departments you have (pick from a list, or add your own)
-- Products and services
-- VPS or always-on local machine (optional)
-- Where to create the workspace
-
-Then it writes the folder tree below, customized with your answers.
-
----
-
-## What you get
+Open an AI tool that can work with files on your computer (Claude Code, Codex, Gemini CLI and Cursor all can) and paste this:
 
 ```text
-your-workspace/
-├── AGENTS.md                 # Master map, always loaded
-├── CLAUDE.md, GEMINI.md      # One-line pointers to AGENTS.md
-├── CONTEXT.md                # Task router: where to go for each job
-├── PROJECT-REGISTRY.md       # Index of active projects
-├── company/                  # Brand voice, products, where your SOPs live
-├── departments/              # One workspace per department
-├── products/                 # One workspace per product
-├── projects/                 # Time-bounded work (auto-created)
-└── _system/                  # Infrastructure docs + project templates
+Run "npx ownerfold@4 guide" and follow the guide it prints to set up a workspace for my business.
 ```
 
-Each department, product, company, and `_system` workspace gets its own `CONTEXT.md` that scopes what the AI loads for tasks in that folder.
+Your AI asks five plain questions, recommends folders only or one of three team styles based on what you tell it, shows you what it is about to build, and builds it when you say yes. Then it files what you told it. The first real task starts from your business name, what you do, your areas and what you sell, and your AI fills in the rest as you tell it more. If you pick a team, its kickoff is a second conversation of 15 to 30 minutes whenever you are ready.
 
----
+The five minutes assume [Node.js](https://nodejs.org) 20 or newer is already on your computer. If that first command fails, Node.js is missing: install the LTS version from nodejs.org and paste the line again.
 
-## How it works
+Would you rather answer the questions yourself in a terminal?
 
-### Three-layer routing
+```bash
+npx ownerfold@4
+```
 
-The point of the structure is a chain of maps, each one smaller and more specific than the last.
+Everything can be changed later by editing a file.
 
-| Layer | File | Job | Target size |
-|-------|------|-----|-------------|
-| 1 | `AGENTS.md` | Always loaded. The map of the whole workspace. | ≤ 200 lines |
-| 2 | `CONTEXT.md` | Routes a task to the right folder. | 30–50 lines |
-| 3 | `<folder>/CONTEXT.md` | Scoped instructions for that folder only. | 25–80 lines |
+## Why I built it
 
-The AI reads layer 1, jumps to the one layer-3 file the task needs, and ignores the rest.
+My AI kept forgetting things. I was also burning through a ridiculous amount of usage, because every time I wanted one specific thing done in one department or one project, it read the context files and a pile of other things that had nothing to do with the job. That cost me money and time, and it still forgot.
 
-### A "Skip These" column, not just a "Load" column
+So I built the folders first: one map, and a rule that each task loads only what it needs.
 
-Each workspace `CONTEXT.md` says what to load *and what to skip*. Telling the AI to skip the other departments' files is what keeps token usage flat as the workspace grows. That column is the mechanism, not a suggestion.
+The team came second. I wanted an organization that was always working, around the clock. No AI I had did that, and no team of people can be asked to. So I gave the AI roles, a plan and a schedule, and kept one job for myself: deciding.
 
-### Self-updating
+Dean Soto, Pro Sulum
 
-Paste or speak an unstructured thought and your AI routes it to the right file:
-
-- *"Our brand voice is warm but direct."* updates `company/voice-brand.md`
-- *"We're launching a service called X."* updates `company/products.md`
-- *"We need an onboarding process."* drafts the SOP in `projects/` for your team's SOP library (for example Google Docs) and, once you move it there, records where it lives in `company/sop-sources.md`
-
-The routing table that makes this work ships inside the generated `AGENTS.md`.
-
-### Auto-scaffolding new projects
-
-Say `"New project: [describe it]"` and your AI infers the type (business initiative, VA workflow, or product build), copies the matching template from `_system/templates/`, and registers the project in `PROJECT-REGISTRY.md`.
-
----
-
-## CLI reference
+## The foundation: folders that route
 
 ```text
-ownerfold [command] [options]
+your-business/
+├── AGENTS.md              The map. Every AI tool reads it first.
+├── CLAUDE.md, GEMINI.md   Pointers to the map for tools that look for their own name
+├── CONTEXT.md             Which folder handles which task, and what to leave closed
+├── PROJECT-REGISTRY.md    Every project, one row each
+├── company/               Brand voice, products, where your written processes live
+├── departments/           One workspace per area: marketing, sales, operations...
+├── products/              One workspace per thing you sell
+├── projects/              Time-bounded work, one folder each
+├── _system/               Project templates and the monthly checkup
+└── team/                  Optional: your AI team
 ```
 
-| Option | Short | What it does |
-|--------|-------|--------------|
-| `--output <dir>` | `-o` | Where to create the workspace (default: current folder) |
-| `--config <file>` | | Build from a JSON file instead of prompting (non-interactive) |
-| `--dry-run` | | Print the exact files that would be written, write nothing |
-| `--force` | `-f` | Overwrite an existing workspace without asking |
-| `--yes` | `-y` | Assume "yes" to confirmations, including overwriting existing files (same as `--force`) |
-| `--example-config` | | Print a starter config file and exit |
-| `--version` | `-v` | Print the version |
-| `--help` | `-h` | Show help |
+The folders are the product. They are enough on their own, and here is what each part does about the list above.
 
-Preview before you write:
+| What was going wrong | What the folders do |
+|----------------------|---------------------|
+| The AI starts every chat from zero | `AGENTS.md` is a short map of the whole business. The AI reads it at the start of a session, so it begins already knowing where things are. |
+| It reads everything and you pay for it | `CONTEXT.md` sends each task to one folder. That folder's own `CONTEXT.md` lists what to load for the task and what to skip. A new department adds one row to the map and leaves every other task reading what it read before. |
+| It mixes up products and projects | Each department, product and project has its own folder with its own instructions. Work on one stays in that one. |
+| Your context document goes stale | Say something once ("our brand voice is warm but direct") and the AI files it where every later task will read it. The map has a table for where each kind of fact goes. |
+| The instructions file is too long to follow | The map stays short. Detail lives in the folder it belongs to and is read only when that folder is in use. |
+| A new tool or model breaks your setup | It is plain text in folders you own. Point a different AI tool at the same folder and it is caught up. |
+| Every project starts from scratch | Say "New project: spring promotion". The AI creates the folder from a template, writes the brief from what you said, and adds it to the registry. |
+| Two computers save the same file and you get "conflicted copy" files | ownerfold notices when the folder lives in a Dropbox, iCloud Drive, OneDrive or Google Drive folder (Box and Syncthing too) and sets the map up for it. The checkup finds the common duplicates those apps leave, and your AI merges them so nothing either copy held is lost. |
+
+### Dropbox, iCloud, OneDrive, Google Drive and git
+
+Put the folder wherever you already keep your work. ownerfold looks at where it lives and writes the matching habits into the map. The setup is decided for you.
+
+- In a folder that syncs, your AI keeps code in a separate folder outside it, reads a file again right before changing it, and merges a duplicate copy before it works on that file. The team's timer runs on one computer.
+- In a git repository (a folder that keeps the history of every change), your AI fetches the latest copy before it starts, and saves and uploads its work when a piece is done.
+- A git repository and a sync app do not mix well in one folder. When ownerfold finds both, your AI keeps the files in the synced folder and moves the history out. It asks you first when the history belongs to a bigger project. If you would rather keep git, it moves the whole folder out of the synced one.
+- On one computer with no sync app, the map stays as it is. Move the folder into a synced one later, or run ownerfold on a map you already had, and the checkup tells your AI what to add.
+
+## The optional AI team
+
+Say yes to the team and ownerfold adds a `team/` folder that turns your AI into a small staff. You are the owner, the one role that has to be a person. An AI chief of staff runs the rhythm and is your single point of contact. An AI lead for each area of the business does that area's work. Want a person in one of those roles? Write their name in the role chart.
+
+The table describes the Weekly and Growth styles. Goals keeps one page of goals with their measures instead, and a measure that falls behind gets a to-do or a line on your list the same week.
+
+| What was going wrong | What the team does |
+|----------------------|--------------------|
+| Nobody is sure who owns what | One role chart, and one page per role: what it does, what it decides alone, what it brings to you. Every priority, number and to-do names one owner. |
+| Everything waits for you | The team keeps working on everything that does not depend on you. What does depend on you lands on one list, with options and a recommendation for each. |
+| Meetings that decide nothing | In the Weekly and Growth styles, most of the weekly meeting goes to what is in the way. Each item ends with a decision and a dated to-do, or it comes to you with a recommendation. |
+| The same problems every month | A to-do or priority that has not moved in a week goes on that list. So does a number that misses its goal two weeks running. The costliest ones are worked first. |
+| Priorities nobody looks at | A short list for the quarter, checked every week. Each one is on track or off track, with nothing in between. |
+| No idea if it was a good week | A page of weekly numbers, each with an owner, a goal and the place it is read from. |
+| Work only happens when you push | A schedule. Each recurring job is one page of instructions: a work session on weekdays, a weekly meeting, quarterly planning and a monthly checkup. |
+| It said the job was done and it was not | Every job ends with a dated line in the log that says what changed and where to see it. The checkup looks for a day with no line and runs what was missed. |
+
+Pick the style that fits how you like to run things. Your AI recommends one during setup.
+
+| Style | How it runs | Best for | Your time |
+|-------|-------------|----------|-----------|
+| **Weekly** | One weekly meeting, a short list of quarterly priorities, a page of weekly numbers | Most owner-led businesses | About 30 minutes a week |
+| **Growth** | Adds a daily check-in, a monthly review, a money page and one aim for each quarter | A business with managers and several teams | About an hour a week |
+| **Goals** | Two or three goals a quarter, each proven by a few numbers, and one short weekly check-in | A very small or fast-changing business | About 20 minutes a week |
+
+**Already run your company on a management system?** Pick the style with the same rhythm. The kickoff asks what you call your plan, your priorities, your numbers and your meetings, then uses your words from then on and brings across what you already have. The roles, the lists and the meeting pages are plain files, so you can shape them to the way you already work.
+
+Each style comes with a kickoff, a schedule and its own reports.
+
+Say "Run the team kickoff" and your AI asks about your goals and your numbers, then fills in the plan. You can answer "you pick" to anything.
+
+Say "Set up the team schedule" and your AI confirms the times with you. If the tool you use has a scheduler built in, it puts the jobs on it, and they run while your computer is on and the app is open. If it has none, a job runs whenever you name it: "run the work session".
+
+The weekly brief is written for you every week. Each style also has a short list of one-page reports, such as the numbers, the priorities, the goals, the money or the role chart, and you can ask for any of them. Each is built as one file that opens in any browser. If your tool can show a live page, your AI offers that too.
+
+Start with the folders if you are unsure. Add the team whenever you like, and the folders underneath stay as they are:
 
 ```bash
-ownerfold --dry-run --output ./my-team
+npx ownerfold@4 add-team --team weekly
 ```
 
-If the target folder already contains any file the tool would write (for example `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or anything under `company/`), the tool asks before overwriting (interactive) or stops and tells you to pass `--force` (with `--config` or without a terminal). Your edited files are safe by default. `--force` and `--yes` both skip this check, so preview with `--dry-run` first.
+## The checkup
 
----
-
-## Non-interactive / CI use
-
-Generate a config, edit it, then build with no prompts. This is the path for scripts, CI jobs, and any terminal without interactive input.
+Workspaces drift. A file goes missing, a folder never makes it onto the map, a scheduled job quietly stops. The checkup catches that.
 
 ```bash
-ownerfold --example-config > workspace.json
+npx ownerfold@4 doctor          # look
+npx ownerfold@4 doctor --fix    # put back missing files and folders
+```
+
+It checks that the map still points at real files, that every project is in the registry, that duplicate copies left by a sync app get found and merged, and, when you have a team, that the numbers, to-dos and meeting notes are current. `--fix` puts back what is missing as a fresh copy and leaves every existing file as it is. Every workspace also carries a monthly checkup your AI can run: tell it "run a checkup".
+
+## Reference
+
+### Commands
+
+```text
+npx ownerfold@4 [command] [options]
+```
+
+| Command | What it does |
+|---------|--------------|
+| `init` (default) | Create a workspace. Asks a few questions. |
+| `guide` | Print the setup guide for your AI assistant |
+| `add-team` | Add an AI team to a workspace you already have |
+| `doctor` | Check that a workspace is healthy. Exits with status 1 when something needs fixing. |
+
+| Option | What it does |
+|--------|--------------|
+| `-o, --output <dir>` | The workspace folder (default: the current folder) |
+| `--team <style>` | `none`, `weekly`, `growth` or `goals` |
+| `--config <file>` | Build from a JSON file and ask no questions |
+| `--dry-run` | Show what would be created and write nothing |
+| `-y, --yes` | Skip the "Create it?" question |
+| `-f, --force` | Replace files that already exist |
+| `--fix` | With `doctor`: put back missing files and folders |
+| `--json` | With `doctor`: print the result as JSON |
+| `--example-config` | Print a starter config file |
+
+Files that already exist are kept as they are. Run ownerfold twice in the same folder and the second run only adds what is missing. `--force` is the one option that replaces a file. Installing a team adds one marked section to `AGENTS.md` so the map knows about the team, and records the team in `_system/ownerfold.json`. That section belongs to ownerfold: it is rewritten only if you change team style, and everything around it stays yours.
+
+### Building from a file
+
+```bash
+npx ownerfold@4 --example-config > workspace.json
 # edit workspace.json
-ownerfold --config workspace.json --output ./my-team
+npx ownerfold@4 --config workspace.json
 ```
-
-`workspace.json` looks like this:
 
 ```json
 {
+  "owner": "Dana",
   "company": {
     "name": "Acme Robotics",
-    "description": "We build warehouse automation robots.",
-    "tagline": "Ship faster.",
-    "website": "https://example.com",
-    "industry": "Robotics"
+    "description": "We build warehouse automation robots."
   },
-  "departments": ["marketing", "sales", "engineering"],
-  "products": [
-    { "name": "PickBot 3000", "description": "Autonomous picking robot." }
-  ],
-  "infra": {
-    "hasVps": false,
-    "vpsHost": "",
-    "vpsSshAlias": "",
-    "hasLocalServer": false,
-    "localServerName": ""
-  },
-  "outputDir": "."
+  "departments": ["marketing", "sales", "operations", "finance"],
+  "products": [{ "name": "PickBot 3000", "description": "Autonomous picking robot." }],
+  "team": { "style": "none" },
+  "outputDir": "./acme-robotics"
 }
 ```
 
-With `--config`, the CLI never prompts, even in a terminal. If the target folder already contains workspace files, it stops with an error unless you pass `--force` or `--yes`.
+### Coming from version 3
 
----
+Your workspace keeps working as it is. To add what is new (the checkup, the process template, the install record), run this in the workspace folder:
 
-## Windows
-
-The tool runs on Windows the same as on macOS and Linux, via `npx ownerfold`, or as `ownerfold` after `npm install -g`.
-
-**PowerShell or Command Prompt:**
-
-```powershell
-ownerfold --output .\my-team
+```bash
+npx ownerfold@4 doctor --fix
 ```
 
-**Windows paths** work as arguments:
+It adds the new files and leaves yours as they are, the map included. So tell your AI once: "Add the checkup to the map, and replace the old va-workflow project template (the one for written processes) with process." Three things behave differently in version 4:
+
+- Running ownerfold on an existing workspace keeps your files and adds what is missing. Version 3 stopped with an error.
+- `--yes` skips the confirmation question. Replacing files is now `--force`.
+- Setup asks fewer questions. Tagline, website, industry and server details are still accepted in a `--config` file.
+
+### Windows
+
+ownerfold runs the same on Windows, macOS and Linux. Windows paths work as arguments:
 
 ```powershell
-ownerfold --output C:\Users\you\ai-workspaces\acme
+npx ownerfold@4 --output C:\Users\you\workspaces\acme
 ```
 
-A few Windows notes:
+On the older Windows console (`cmd.exe`), check marks and arrows are swapped for characters that console can draw. Generated files use line endings that Git and current Windows editors handle.
 
-- **Windows Terminal** (or the VS Code terminal) gives you the nicest output. On the older `cmd.exe` console, decorative check marks and arrows fall back to plain characters automatically, so you will never see garbled symbols.
-- Line endings in the generated files are LF, which Git and every editor on Windows handle fine.
+### Requirements
 
----
+- Node.js 20 or newer. Check with `node --version`.
+- An AI tool that works with files in a folder, to use the workspace once it exists.
 
-## Requirements
+### What it writes
 
-- **Node.js 18.3 or newer** (Node 20+ recommended). Check with `node --version`.
-- **An AI tool that works with files in a folder** to use the workspace (for example Claude Code, Codex, Gemini CLI, or Cursor).
+ownerfold writes plain Markdown files, one small JSON record (`_system/ownerfold.json`) and empty folders, all inside the workspace folder you choose. Folder names that come from your answers become lowercase with hyphens, in whatever alphabet you typed. It has no dependencies. Pin a version (`npx ownerfold@4.0.0`) to get the same build every time. The code is in [`src/`](https://github.com/prosulum/ownerfold/tree/main/src) and the file templates are in [`templates/`](https://github.com/prosulum/ownerfold/tree/main/templates).
 
----
-
-## What it reads, writes and connects to
-
-For anyone checking ownerfold before it runs on a work computer (an IT provider, for example). This describes version 3.0.0; the code is in [`src/`](./src).
-
-- **Writes:** plain-text Markdown files and empty folders, only inside the `--output` folder (the current folder if you don't pass one). Folder names that come from your answers (departments, products, a server name) are reduced to lowercase letters, numbers and hyphens, so an answer can't point a path outside that folder. `--dry-run` writes nothing, and `--example-config` only prints to the screen.
-- **Reads:** the `--config` file you name, whether its own files already exist in the output folder (so it can stop before overwriting), and its own `package.json` for `--version`. Nothing else on the computer.
-- **Connects to:** nothing. ownerfold's code makes no network calls, collects no usage data and starts no other programs. The one download is `npx` fetching ownerfold and its three dependencies ([`@inquirer/prompts`](https://www.npmjs.com/package/@inquirer/prompts), [`chalk`](https://www.npmjs.com/package/chalk), [`fs-extra`](https://www.npmjs.com/package/fs-extra)) from the npm registry. Pin a version (`npx ownerfold@3.0.0`) to run exactly the code you reviewed.
-
----
-
-## Troubleshooting
+### Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
-| `ownerfold: command not found` | Use `npx ownerfold`, or install it globally first: `npm install -g ownerfold`. |
-| It refuses to run and mentions `--force` | A workspace already exists in that folder. Pass `--force` to overwrite, or pick a new `--output` folder. |
-| It exits saying interactive setup needs a terminal | You are in a non-interactive shell. Use `--config` (see [Non-interactive use](#non-interactive--ci-use)). |
-| Symbols look odd in an old console | Switch to Windows Terminal, or ignore it: the fallback characters are still readable. |
+| `ownerfold: command not found` | Use `npx ownerfold@4`, or install it once with `npm install -g ownerfold`. |
+| It says setup needs a terminal | You are in a shell that cannot ask questions. Use `npx ownerfold@4 guide` with your AI, or `--config`. |
+| It created nothing and said files were "already there" | A workspace is already in that folder, and ownerfold kept it. Choose another `--output` folder, or pass `--force` to replace the files. |
+| It says the folder already has a workspace without a team | Add the team with `npx ownerfold@4 add-team --team weekly` (or the style you want). |
+| `add-team` says there is no workspace | Run it inside the workspace folder, or pass `--output` with that folder. |
+| The folder syncs and the map has no "This folder syncs" section | Desktop and Documents folders that sync through iCloud, and sync apps ownerfold does not know, look like ordinary folders from the outside. Tell your AI: "Add the sync habits from _system/checkup.md to the map." |
+| You want a different team style | Tell your AI: "Change the team style to Goals" (or the one you want). The steps are in `team/START-HERE.md`, and your plan and numbers come across. |
+| It stopped and said a link leads outside this folder | Something in the workspace is a shortcut to another location. Replace it with a real file or folder and run the command again. |
+| A scheduled job did not run | Jobs that work with files on your computer run while the computer is on and your AI app is open. Run `npx ownerfold@4 doctor` to see what is behind. |
 
----
+## Good to know
+
+The templates are a starting point for running your business and are not legal, tax or financial advice.
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, the project layout, and the release steps. Run `npm test` before opening a PR.
-
----
+Issues and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/prosulum/ownerfold/blob/main/CONTRIBUTING.md) for local setup, the project layout and the release steps. Run `npm test` before opening a pull request.
 
 ## License
 
-[MIT](./LICENSE) © ProSulum
+[MIT](./LICENSE) © Pro Sulum

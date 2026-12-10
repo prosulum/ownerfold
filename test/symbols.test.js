@@ -24,7 +24,7 @@ test('supportsUnicode is true on modern Windows terminals', () => {
 });
 
 test('sym returns non-empty strings for every known glyph', () => {
-  for (const k of ['tick', 'cross', 'bullet', 'arrow', 'dash', 'middot', 'pointer']) {
+  for (const k of ['tick', 'cross', 'bullet', 'arrow', 'middot', 'pointer']) {
     assert.equal(typeof sym(k), 'string');
     assert.ok(sym(k).length > 0);
   }

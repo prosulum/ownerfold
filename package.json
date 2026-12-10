@@ -1,7 +1,7 @@
 {
   "name": "ownerfold",
-  "version": "3.0.0",
-  "description": "Your AI forgets your business. ownerfold gives it a map: one command builds a plain-text workspace any AI can read (Claude, Codex, Gemini, Cursor).",
+  "version": "4.0.0",
+  "description": "Give any AI a map of your business: an organized workspace in plain folders, with an optional AI team on top. Works with any AI tool that reads files.",
   "type": "module",
   "bin": {
     "ownerfold": "bin/ownerfold.js"
@@ -9,47 +9,37 @@
   "files": [
     "bin",
     "src",
+    "templates",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
   "scripts": {
     "start": "node bin/ownerfold.js",
-    "dev": "node bin/ownerfold.js",
-    "test": "node --test"
-  },
-  "dependencies": {
-    "@inquirer/prompts": "^7.5.0",
-    "chalk": "^5.4.1",
-    "fs-extra": "^11.3.0"
-  },
-  "engines": {
-    "node": ">=18.3.0"
+    "test": "node --test test/*.test.js"
   },
   "keywords": [
+    "ai",
+    "ai-agents",
+    "ai-team",
+    "agents-md",
     "claude",
     "claude-code",
-    "anthropic",
-    "ai",
-    "agent",
+    "codex",
+    "gemini",
+    "cursor",
     "workspace",
     "scaffold",
-    "scaffolding",
-    "generator",
     "cli",
-    "starter",
-    "boilerplate",
-    "template",
-    "context-engineering",
-    "cross-platform",
-    "windows",
-    "agents-md",
-    "codex",
-    "chatgpt",
-    "gemini",
+    "small-business",
+    "operations",
+    "planning",
+    "goals",
     "sop",
-    "small-business"
+    "context-engineering"
   ],
+  "author": "Pro Sulum",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/prosulum/ownerfold.git"
@@ -58,6 +48,7 @@
   "bugs": {
     "url": "https://github.com/prosulum/ownerfold/issues"
   },
-  "author": "ProSulum",
-  "license": "MIT"
+  "engines": {
+    "node": ">=20"
+  }
 }
