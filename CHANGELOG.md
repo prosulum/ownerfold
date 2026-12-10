@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.0.2] - 2026-12-10
 
 ### Changed
 - **The team checkup compares the written schedule with the jobs that are really set up.** A job whose time or prompt differs from the rhythm table, or a row with no job behind it, gets corrected in the monthly checkup.
