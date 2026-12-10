@@ -1,0 +1,30 @@
+name: Publish to npm
+
+# Run by hand once the release commit is on main:
+# Actions, Publish to npm, Run workflow.
+# npm accepts the publish through trusted publishing (OIDC),
+# so this repository stores no npm token.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check only: run the tests and list what would publish"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - run: npm test
+      - run: npm publish ${{ inputs.dry_run && '--dry-run' || '' }}
